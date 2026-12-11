@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CLAP-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](#streamlit-application)
-[![Tests](https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification/actions/workflows/tests.yml)
+[![Tests](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml)
 
 </div>
 
@@ -51,6 +51,8 @@ Environmental sound classification using pretrained contrastive audio-text embed
 | Class Only (Baseline) | `{}` | 83.05% |
 | Environmental Sound | `an environmental sound of {}` | 81.85% |
 
+![Prompt strategy performance](outputs/figures/prompt_performance.svg)
+
 The best prompt improves Top-1 accuracy by **8.10 percentage points** over the class-only baseline.
 
 ### Top-k and class-level performance
@@ -67,7 +69,11 @@ The best prompt improves Top-1 accuracy by **8.10 percentage points** over the c
 
 The best prompt correctly classifies 1,823 of the 2,000 clips. Nineteen classes achieve 100% accuracy. Insects (12.50%), footsteps (57.50%) and wind (57.50%) are the most difficult classes.
 
-![Class-wise performance](outputs/figures/classwise_accuracy_tables.png)
+![Accuracy by sound family](outputs/figures/family_accuracy.svg)
+
+![Most frequent classification errors](outputs/figures/error_pairs.svg)
+
+The five sound families each contain 400 clips. Error pairs identify where the model confuses similar sound events.
 
 ### AudioSet correlation analysis
 
@@ -188,11 +194,11 @@ python -m streamlit run streamlit_app.py
 | View | Content |
 |---|---|
 | Overview | Key metrics, prompt performance and Top-k accuracy |
-| Dataset | Class distribution, metadata and audio sample explorer |
-| Classification | Recorded Top-10 predictions for selected ESC-50 clips |
-| Prompts | Comparison of text-prompt strategies |
-| Analytics | Class-level results, confusion matrix, margins and AudioSet correlations |
-| Benchmark | Execution timings and prediction agreement |
+| Dataset | Sound-family and fold distributions, audio player, waveform and spectrogram |
+| Classification | Top-10 predictions, audio signal analysis and correct/incorrect filters |
+| Prompts | Prompt accuracy and gain over the baseline |
+| Analytics | Precision, recall, F1, error pairs, rank distribution, coverage, confusion matrix and AudioSet correlations |
+| Benchmark | Execution timings, time breakdown and prediction agreement |
 
 The dashboard reads recorded predictions and evaluation tables. It does not require CLAP inference to display results.
 

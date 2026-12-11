@@ -13,8 +13,12 @@ def render(t):
            ("Best accuracy", f"{best.top1_accuracy:.2%}", STRATEGY_DISPLAY_NAMES[best.strategy]),
            ("Lowest accuracy", f"{worst.top1_accuracy:.2%}", STRATEGY_DISPLAY_NAMES[worst.strategy]),
            ("Baseline", f"{baseline:.2%}", "Class name only")])
-    with st.container(border=True, key="esc_panel_prompts"):
-        charts.show(charts.prompts(p), "prompts_chart")
+    with st.container(key="esc_pair_prompts"):
+        left, right = st.columns(2)
+        with left:
+            charts.show(charts.prompts(p), "prompts_chart")
+        with right:
+            charts.show(charts.gains(p), "prompts_gain")
     with st.container(border=True, key="esc_panel_prompt_table"):
         st.subheader("Prompt benchmark")
         df = p[["rank", "strategy", "template", "top1_accuracy_percent"]].copy()

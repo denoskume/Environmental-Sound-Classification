@@ -1,5 +1,6 @@
 """Shared, responsive Plotly figures; source values remain unchanged."""
 import pandas as pd
+import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -15,8 +16,8 @@ def style(fig, title, x="", y="", height=PAIR_HEIGHT):
         title=dict(text=title, x=.5, xanchor="center", font=dict(size=17, color="#172B40")),
         height=height, autosize=True, paper_bgcolor="white", plot_bgcolor="white",
         font=dict(color="#263747", size=12),
-        margin=dict(l=65, r=28, t=66, b=55),
-        legend=dict(orientation="h", y=1.02, x=0),
+        margin=dict(l=65, r=28, t=66, b=85),
+        legend=dict(orientation="h", y=-.18, x=0),
     )
     fig.update_xaxes(title_text=x, gridcolor="#E5E9EF", automargin=True, zeroline=False)
     fig.update_yaxes(title_text=y, gridcolor="#E5E9EF", automargin=True, zeroline=False)
@@ -63,10 +64,10 @@ def margins(predictions):
     fig = go.Figure()
     for flag, color, name in [(True, BLUE, "Correct"), (False, ORANGE, "Incorrect")]:
         fig.add_trace(go.Histogram(x=predictions.loc[predictions.correct.eq(flag), "margin"],
-                                   name=name, marker_color=color, opacity=.7,
+                                   name=name, marker_color=color, opacity=.65, histnorm="probability",
                                    xbins=dict(start=0, end=max(.4, float(predictions.margin.max())+.01), size=.01)))
     fig.update_layout(barmode="overlay")
-    return style(fig, "Similarity margin by outcome", "Top-1 − Top-2 similarity", "Clips")
+    return style(fig, "Similarity margin by outcome", "Top-1 − Top-2 similarity", "Fraction within outcome")
 
 
 def confusion(predictions):
@@ -105,3 +106,78 @@ def runtime(results):
                            y=d.strategy.map(STRATEGY_DISPLAY_NAMES), orientation="h",
                            marker_color=BLUE, hovertemplate="%{y}: %{x:.2f} min<extra></extra>"))
     return style(fig, "Recorded runtime by prompt", "Minutes")
+
+
+def group_bars(data, key, title):
+    fig = go.Figure(go.Bar(x=data.accuracy * 100, y=data[key].astype(str),
+        orientation="h", marker_color=BLUE, text=[f"{v:.2%}" for v in data.accuracy],
+        textposition="outside", customdata=data[["correct", "samples"]].to_numpy(),
+        hovertemplate="%{y}: %{x:.2f}%<br>%{customdata[0]}/%{customdata[1]} clips<extra></extra>"))
+    fig.update_xaxes(range=[0, 112], ticksuffix="%")
+    return style(fig, title, "Accuracy")
+
+
+def counts(data, key, title):
+    fig = go.Figure(go.Bar(x=data[key].astype(str), y=data.samples,
+                           marker_color=BLUE, text=data.samples, textposition="outside"))
+    fig.update_yaxes(range=[0, max(data.samples) * 1.18])
+    return style(fig, title, "", "Audio clips")
+
+
+def ranks(data):
+    fig = go.Figure(go.Bar(x=data["rank"], y=data.clips, marker_color=[TEAL]+[BLUE]*9+[ORANGE],
+                           customdata=data.percent, text=data.clips,
+                           hovertemplate="Rank %{x}<br>%{y} clips (%{customdata:.2f}%)<extra></extra>"))
+    fig.update_yaxes(type="log")
+    return style(fig, "Rank of the true class (log scale)", "Rank", "Audio clips")
+
+
+def errors(data):
+    d = data.head(12).iloc[::-1]
+    labels = d.true_class.map(fmt_label) + " → " + d.predicted_class.map(fmt_label)
+    fig = go.Figure(go.Bar(x=d.clips, y=labels, orientation="h",
+                           marker_color=ORANGE, text=d.clips, textposition="outside"))
+    fig.update_xaxes(range=[0, max(1, d.clips.max()) * 1.2])
+    return style(fig, "Most frequent classification errors", "Audio clips", height=520)
+
+
+def pr_metrics(data):
+    d = data.sort_values("f1").head(12).iloc[::-1]
+    fig = go.Figure()
+    for col, color in [("precision", BLUE), ("recall", ORANGE), ("f1", TEAL)]:
+        fig.add_trace(go.Bar(x=d[col] * 100, y=d["class"].map(fmt_label),
+                             name=col.title(), orientation="h", marker_color=color))
+    fig.update_layout(barmode="group")
+    fig.update_xaxes(range=[0, 105], ticksuffix="%")
+    return style(fig, "Precision, recall and F1 — lowest F1 classes", "Score", height=520)
+
+
+def selective(data):
+    fig = go.Figure(go.Scatter(x=data.coverage * 100, y=data.accuracy * 100,
+                               mode="lines", line=dict(color=TEAL, width=3),
+                               customdata=data.threshold,
+                               hovertemplate="Coverage %{x:.1f}%<br>Accuracy %{y:.2f}%<br>Margin ≥ %{customdata:.4f}<extra></extra>"))
+    fig.update_xaxes(range=[0, 101], ticksuffix="%")
+    fig.update_yaxes(range=[0, 101], ticksuffix="%")
+    return style(fig, "Accuracy vs retained coverage", "Coverage", "Accuracy")
+
+
+def gains(results):
+    baseline = results.loc[results.strategy.eq("class_only"), "top1_accuracy"].iloc[0]
+    d = results.sort_values("top1_accuracy")
+    delta = (d.top1_accuracy - baseline) * 100
+    fig = go.Figure(go.Bar(x=delta, y=d.strategy.map(STRATEGY_DISPLAY_NAMES),
+                           orientation="h", marker_color=[TEAL if v>0 else ORANGE if v<0 else GRAY for v in delta],
+                           text=[f"{v:+.2f}" for v in delta], textposition="outside", cliponaxis=False))
+    fig.update_xaxes(range=[min(-3, float(delta.min())-1), max(10, float(delta.max())+1)])
+    return style(fig, "Gain relative to class-only prompt", "Percentage points")
+
+
+def timing_breakdown(timing):
+    audio = timing["audio_encoding_seconds"]
+    rest = timing["benchmark_seconds"] - audio
+    fig = go.Figure(go.Bar(x=["Audio encoding", "Text encoding & matching / overhead"],
+                           y=[audio, rest], marker_color=[BLUE, TEAL],
+                           text=[f"{audio:.1f} s", f"{rest:.1f} s"], textposition="outside"))
+    fig.update_yaxes(range=[0, audio * 1.2])
+    return style(fig, "Cached benchmark — time breakdown", "", "Seconds")

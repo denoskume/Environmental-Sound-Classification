@@ -12,8 +12,13 @@ def render(t):
            ("Cached runtime", f"{timing['benchmark_seconds']/60:.2f} min", "Separate CPU run"),
            ("Cached audio encodings", f"{timing['audio_encodings']:,}", "One per clip"),
            ("Top-1 agreement", f"{review['top1_labels_match']:,}/{review['samples']:,}", "Recorded vs cached")])
+    with st.container(key="esc_pair_benchmark"):
+        left, right = st.columns(2)
+        with left:
+            charts.show(charts.runtime(p), "benchmark_runtime")
+        with right:
+            charts.show(charts.timing_breakdown(timing), "benchmark_breakdown")
     with st.container(border=True, key="esc_panel_runtime"):
-        charts.show(charts.runtime(p), "benchmark_runtime")
         st.caption("Recorded per-prompt runtime includes audio encoding and matching. "
                    "The cached run uses a different execution environment; the two times are not a controlled speedup measurement.")
     with st.container(border=True, key="esc_panel_validation"):

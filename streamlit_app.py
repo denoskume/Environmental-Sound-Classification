@@ -31,7 +31,7 @@ with st.sidebar:
             st.button(page, key=f"esc_nav_{page.lower()}", icon=icon, width="stretch",
                       type="primary" if page == selected else "secondary",
                       on_click=navigate, args=(page,))
-    st.html('<div class="esc-foot"><a href="https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification" '
+    st.html('<div class="esc-foot"><a href="https://github.com/denoskume/Environmental-Sound-Classification" '
             'target="_blank" rel="noopener noreferrer">Project repository ↗</a></div>')
 
 with st.container(key="esc_shell", gap="medium"):

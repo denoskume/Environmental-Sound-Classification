@@ -13,6 +13,12 @@ def render(t):
             category = st.selectbox("True sound class", sorted(p.true_class.unique()),
                                     format_func=fmt_label, key="classification_class")
         subset = p[p.true_class.eq(category)]
+        outcome = st.radio("Prediction outcome", ["All", "Correct", "Incorrect"], horizontal=True)
+        if outcome != "All":
+            subset = subset[subset.correct.eq(outcome == "Correct")]
+        if subset.empty:
+            st.info("No clips match this selection.")
+            return
         with right:
             filename = st.selectbox("Audio file", subset.filename.tolist(),
                                     key="classification_file")

@@ -6,7 +6,7 @@ For inference, run `python scripts/run_pipeline.py` and compare the resulting ta
 
 ## Model validation
 
-The model smoke check evaluates five ESC-50 files using the published non-fusion checkpoint [630k-audioset-best.pt](https://huggingface.co/lukewys/laion_clap/blob/main/630k-audioset-best.pt). It checks valid ranked predictions and records discrepancies against the notebook. The checkpoint digest is verified before use, and dependency versions and file hashes are recorded. The selected dependency versions are a candidate reproducible inference environment, not a reconstruction of the unrecorded notebook environment.
+The model smoke check evaluates five ESC-50 files using the published non-fusion checkpoint [630k-audioset-best.pt](https://huggingface.co/lukewys/laion_clap/blob/main/630k-audioset-best.pt). It checks valid ranked predictions and records discrepancies against the notebook. The checkpoint digest is verified before use, and dependency versions and file hashes are recorded. Inference uses the dependency versions specified in requirements.txt.
 
 For a complete inference run, compare the ten prompt accuracies and the saved best strategy's 2,000 ranked predictions using `python scripts/verify_results.py --run PATH_TO_RUN`. Runtime is not an equivalence criterion. The comparison reports exact rank agreement and similarity differences (absolute tolerance 1e-6). The smoke check is not full-dataset validation.
 
@@ -16,7 +16,7 @@ The model check compares cached and uncached rankings and similarity scores for 
 
 ## Full cached inference — 11 December 2026
 
-[Run 48870092016](https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification/actions/runs/48870092016) processed all 2,000 files. All ten prompt accuracies and all 2,000 top-1 labels matched the recorded experiment. 1,999 of 2,000 complete top-10 rankings matched. The maximum absolute similarity difference was 1.6689300537109375e-6, exceeding the fixed 1e-6 tolerance. The strict comparison therefore failed. The five-clip cache comparison in [run 48870092037](https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification/actions/runs/48870092037) passed with zero score differences for all ten strategies. The recorded results remain unchanged; the cache remains optional. The cause of the full-run discrepancy has not yet been established.
+[Run 48870092016](https://github.com/denoskume/Environmental-Sound-Classification/actions/runs/48870092016) processed all 2,000 files. All ten prompt accuracies and all 2,000 top-1 labels matched the recorded experiment. 1,999 of 2,000 complete top-10 rankings matched. The maximum absolute similarity difference was 1.6689300537109375e-6, exceeding the fixed 1e-6 tolerance. The strict comparison therefore failed. The five-clip cache comparison in [run 48870092037](https://github.com/denoskume/Environmental-Sound-Classification/actions/runs/48870092037) passed with zero score differences for all ten strategies. The recorded results remain unchanged; the cache remains optional. The cause of the full-run discrepancy has not yet been established.
 
 The report review workflow downloads the full-run artifact and exports the affected filenames, ranks, scores, metric differences and timing metadata without running inference again or relaxing the threshold.
 

@@ -57,14 +57,7 @@ def fmt_label(value):
 
 
 def audio_sample(filename, key):
-    # The audio is requested only when explicitly selected; no model is loaded.
-    if Path(filename).name != filename or not filename.endswith(".wav"):
-        raise ValueError("Invalid ESC-50 filename")
-    local = ROOT / "data" / "raw" / "ESC-50-master" / "audio" / filename
-    if local.is_file():
-        st.audio(str(local), format="audio/wav")
-    elif st.checkbox("Load audio sample", key=key):
-        st.audio("https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/" + filename,
-                 format="audio/wav")
+    from app.audio import render_clip
+    render_clip(filename, key)
     st.caption("Audio source: [ESC-50](https://github.com/karoldvl/ESC-50) · "
                "[Recording attribution](https://github.com/karoldvl/ESC-50/blob/master/meta/esc50.csv).")
