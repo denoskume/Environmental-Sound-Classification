@@ -1,0 +1,37 @@
+name: ESC report and inference review
+on:
+  push:
+    paths:
+      - 'src/esc/reporting/**'
+      - 'scripts/diagnose_inference.py'
+      - '.github/workflows/report-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==1.26.4 pandas==2.2.3 scipy==1.15.3 matplotlib tqdm pytest
+      - run: python -m pip install -e . --no-deps
+      - uses: actions/download-artifact@v4
+        with:
+          name: esc-full-inference
+          run-id: 48870092016
+          github-token: ${{ github.token }}
+          path: previous-inference
+      - run: python scripts/diagnose_inference.py --run previous-inference --output review
+      - run: python scripts/run_pipeline.py --recorded --output-dir report-preview
+      - run: python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esc-report-review
+          path: |
+            review/
+            report-preview/charts/
+            report-preview/tables/

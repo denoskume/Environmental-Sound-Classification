@@ -18,3 +18,8 @@ def test_report_rebuild(tmp_path):
             expected = expected.sort_values("true_class").reset_index(drop=True)
         pd.testing.assert_frame_equal(actual, expected, check_exact=False, atol=1e-12, rtol=0)
     assert len(list((output / "figures").glob("*.png"))) == 7
+
+    assert {p.stem for p in (output / "charts").glob("*.png")} == {
+        "prompt_performance", "topk_performance", "classwise_performance",
+        "confusion_matrix", "similarity_margin", "audioset_correlations"
+    }

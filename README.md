@@ -48,6 +48,10 @@ Compare a completed inference run against the recorded benchmark with `python sc
 
 The recorded tables and figures remain in `outputs/`; new runs are written to separate directories under `outputs/runs/`. The `--recorded` mode regenerates reports without loading CLAP.
 
+## Reporting
+
+Each run generates standardized charts in its own `charts/` directory: prompt performance, top-k accuracy, class-wise accuracy, confusion matrix, similarity margins and AudioSet correlations. Recorded figures remain in `outputs/figures/`.
+
 ## Documentation
 
 [Architecture](docs/architecture.md) · [Methodology](docs/methodology.md) · [Validation](docs/validation.md) · [Dataset](data/README.md)
