@@ -69,16 +69,19 @@ def margins(predictions):
     return style(fig, "Similarity margin by outcome", "Top-1 − Top-2 similarity", "Fraction within outcome")
 
 
-def confusion(predictions):
+def confusion(predictions, errors_only=False):
     labels = sorted(predictions.true_class.unique())
     matrix = pd.crosstab(predictions.true_class, predictions.predicted_class).reindex(
         index=labels, columns=labels, fill_value=0)
+    if errors_only:
+        for label in labels:
+            matrix.loc[label, label] = 0
     fig = go.Figure(go.Heatmap(z=matrix.to_numpy(), x=[fmt_label(x) for x in labels],
                                y=[fmt_label(x) for x in labels], colorscale="Blues", zmin=0,
                                hovertemplate="True: %{y}<br>Predicted: %{x}<br>Clips: %{z}<extra></extra>"))
     fig.update_yaxes(autorange="reversed", tickfont=dict(size=9))
     fig.update_xaxes(tickangle=-60, tickfont=dict(size=9))
-    return style(fig, "Confusion matrix", "Predicted class", "True class", 870)
+    return style(fig, "Confusion matrix — errors only" if errors_only else "Confusion matrix", "Predicted class", "True class", 870)
 
 
 def correlation(data, column, label, r):
@@ -182,3 +185,16 @@ def timing_breakdown(timing):
                            text=[f"{audio:.1f} s", f"{rest:.1f} s"], textposition="outside"))
     fig.update_yaxes(range=[0, audio * 1.2])
     return style(fig, "Cached benchmark — time breakdown", "", "Seconds")
+
+
+def precision_recall(data):
+    fig = go.Figure(go.Scatter(x=data.precision * 100, y=data.recall * 100,
+                               text=data["class"].map(fmt_label), customdata=data.f1 * 100,
+                               mode="markers", marker=dict(color=data.f1 * 100, colorscale="Viridis",
+                               cmin=0, cmax=100, size=9, line=dict(color="white", width=.5),
+                               colorbar=dict(title="F1 (%)")),
+                               hovertemplate="%{text}<br>Precision: %{x:.2f}%<br>Recall: %{y:.2f}%<br>F1: %{customdata:.2f}%<extra></extra>"))
+    fig.add_shape(type="line", x0=0, y0=0, x1=100, y1=100, line=dict(color=GRAY, dash="dot"))
+    fig.update_xaxes(range=[0, 105], ticksuffix="%")
+    fig.update_yaxes(range=[0, 105], ticksuffix="%")
+    return style(fig, "Precision vs recall — all 50 classes", "Precision", "Recall")

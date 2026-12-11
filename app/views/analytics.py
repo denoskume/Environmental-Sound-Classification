@@ -19,7 +19,7 @@ def render(t):
         with left:
             charts.show(charts.classes(cls.head(10), "Lowest-performing classes"), "analytics_low")
         with right:
-            charts.show(charts.classes(cls.tail(10), "Highest-performing classes"), "analytics_high")
+            charts.show(charts.precision_recall(metrics), "analytics_precision_recall")
     with st.container(key="esc_pair_groups"):
         left, right = st.columns(2)
         with left:
@@ -40,7 +40,8 @@ def render(t):
             charts.show(charts.selective(margin_curve(p)), "analytics_coverage_curve")
     st.caption("Coverage analysis is descriptive: thresholds are evaluated on the same ESC-50 predictions.")
     with st.container(border=True, key="esc_panel_confusion"):
-        charts.show(charts.confusion(p), "analytics_confusion")
+        errors_only = st.checkbox("Show errors only", value=True, key="analytics_errors_only")
+        charts.show(charts.confusion(p, errors_only=errors_only), "analytics_confusion")
     with st.container(border=True, key="esc_panel_margins"):
         charts.show(charts.margins(p), "analytics_margin")
     with st.container(key="esc_pair_correlation"):

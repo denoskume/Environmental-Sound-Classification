@@ -1,49 +1,73 @@
-"""Verify the six dashboard pages and equal-height chart cards in Chromium."""
+"""Check every view, the audio player, and responsive chart pairs."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 OUT = Path("dashboard-review")
 OUT.mkdir(exist_ok=True)
 URL = "http://127.0.0.1:8501"
+PAGES = ("overview", "dataset", "classification", "prompts", "analytics", "benchmark")
+
+
+def no_errors(page, view):
+    errors = page.locator('[data-testid="stException"]')
+    assert errors.count() == 0, (view, errors.all_inner_texts())
+
+
+def pair_bounds(pair):
+    return pair.locator('[data-testid="stColumn"]').evaluate_all(
+        "els => els.map(e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}})")
+
+
+def verify_pairs(page, view, desktop=True, capture=False):
+    pairs = page.locator('[class*="st-key-esc_pair_"]')
+    for i in range(pairs.count()):
+        pair = pairs.nth(i)
+        pair.locator('[data-testid="stColumn"]').nth(1).wait_for(timeout=60000)
+        boxes = pair_bounds(pair)
+        assert len(boxes) == 2, (view, boxes)
+        if desktop:
+            assert abs(boxes[0]["h"]-boxes[1]["h"]) <= 2, (view, boxes)
+            assert boxes[1]["x"] > boxes[0]["x"] and abs(boxes[0]["y"]-boxes[1]["y"]) <= 2, (view, boxes)
+        else:
+            assert boxes[1]["y"] > boxes[0]["y"], (view, boxes)
+        if capture:
+            pair.screenshot(path=str(OUT / f"{view}-pair-{i+1}.png"))
+
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={"width": 1365, "height": 900})
-    for view in ("overview", "dataset", "classification", "prompts", "analytics", "benchmark"):
+    for view in PAGES:
         page.goto(f"{URL}/?view={view}")
         page.get_by_role("heading", name=view.title(), exact=True).wait_for(timeout=60000)
         page.locator('[data-testid="stPlotlyChart"]').first.wait_for(timeout=60000)
-        page.screenshot(path=str(OUT / f"{view}.png"), full_page=True)
-        errors = page.locator('[data-testid="stException"]')
-        assert errors.count() == 0, (view, errors.all_inner_texts())
-    # Exercise an actual dataset recording, not an artificial audio fixture.
+        # Wait until the final content has rendered before checking card geometry.
+        page.wait_for_timeout(1200)
+        no_errors(page, view)
+        page.screenshot(path=str(OUT / f"{view}.png"))
+        verify_pairs(page, view, capture=True)
     page.goto(f"{URL}/?view=dataset")
-    page.get_by_role("checkbox", name="Listen and inspect signal").check()
+    # Click the visible label rather than the visually hidden checkbox input.
+    page.get_by_text("Listen and inspect signal", exact=True).click(timeout=60000)
     signal = page.locator('.st-key-esc_pair_dataset_audio_signal')
     signal.locator('[data-testid="stPlotlyChart"]').nth(1).wait_for(timeout=60000)
-    assert page.locator("audio").count() >= 1
-    assert page.locator('[data-testid="stException"]').count() == 0
-    page.screenshot(path=str(OUT / "dataset-signal.png"), full_page=True)
+    page.locator("audio").first.wait_for(timeout=60000)
+    no_errors(page, "dataset audio")
+    page.wait_for_timeout(800)
+    verify_pairs(page, "dataset-audio")
+    signal.screenshot(path=str(OUT / "dataset-signal.png"))
     for width in (1280, 1365):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(URL)
-        pair = page.locator('.st-key-esc_pair_overview')
-        pair.locator('[data-testid="stColumn"]').nth(1).wait_for(timeout=60000)
-        pair.locator('[data-testid="stPlotlyChart"]').nth(1).wait_for(timeout=60000)
+        page.locator('.st-key-esc_pair_overview [data-testid="stPlotlyChart"]').nth(1).wait_for(timeout=60000)
         page.wait_for_timeout(800)
-        boxes = pair.locator('[data-testid="stColumn"]').evaluate_all("els => els.map(e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}})")
-        assert len(boxes) == 2 and abs(boxes[0]["h"]-boxes[1]["h"]) <= 2, boxes
-        assert boxes[1]["x"] > boxes[0]["x"] and abs(boxes[0]["y"]-boxes[1]["y"]) <= 2, boxes
-    # A new mobile session must start with the sidebar closed.
+        verify_pairs(page, "overview")
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.goto(URL)
-    pair = page.locator('.st-key-esc_pair_overview')
-    pair.locator('[data-testid="stPlotlyChart"]').nth(1).wait_for(timeout=60000)
+    page.locator('.st-key-esc_pair_overview [data-testid="stPlotlyChart"]').nth(1).wait_for(timeout=60000)
     page.wait_for_timeout(800)
-    boxes = pair.locator('[data-testid="stColumn"]').evaluate_all("els => els.map(e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}})")
-    assert boxes[1]["y"] > boxes[0]["y"], boxes
-    assert boxes[0]["x"] < 35, boxes
+    verify_pairs(page, "overview mobile", desktop=False)
     bounds = page.locator('[data-testid="stMainBlockContainer"]').bounding_box()
     assert bounds["x"] < 35 and bounds["width"] >= 350, bounds
-    page.screenshot(path=str(OUT / "overview-mobile.png"), full_page=True)
+    page.screenshot(path=str(OUT / "overview-mobile.png"))
     browser.close()

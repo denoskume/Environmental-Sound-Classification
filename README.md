@@ -197,7 +197,7 @@ python -m streamlit run streamlit_app.py
 | Dataset | Sound-family and fold distributions, audio player, waveform and spectrogram |
 | Classification | Top-10 predictions, audio signal analysis and correct/incorrect filters |
 | Prompts | Prompt accuracy and gain over the baseline |
-| Analytics | Precision, recall, F1, error pairs, rank distribution, coverage, confusion matrix and AudioSet correlations |
+| Analytics | Precision–recall, F1, error pairs, rank distribution, coverage, confusion matrix and AudioSet correlations |
 | Benchmark | Execution timings, time breakdown and prediction agreement |
 
 The dashboard reads recorded predictions and evaluation tables. It does not require CLAP inference to display results.

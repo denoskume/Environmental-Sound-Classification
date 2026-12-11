@@ -1,7 +1,7 @@
 from io import BytesIO
 import numpy as np
 from scipy.io import wavfile
-from app.audio import signal_data
+from esc.data.audio_signal import signal_data
 
 
 def test_spectrogram_of_known_tone():
@@ -14,3 +14,11 @@ def test_spectrogram_of_known_tone():
     assert fs == rate and len(signal) == rate
     assert np.isfinite(db).all()
     assert abs(f[db.mean(axis=1).argmax()] - 1000) < 20
+
+
+def test_short_recording_rejected():
+    import pytest
+    payload = BytesIO()
+    wavfile.write(payload, 16000, np.zeros(200, dtype=np.int16))
+    with pytest.raises(ValueError):
+        signal_data(payload.getvalue())

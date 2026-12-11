@@ -1,11 +1,9 @@
 """Waveform and spectrogram from the selected ESC-50 WAV file."""
-from io import BytesIO
 from pathlib import Path
 import urllib.request
 
 import numpy as np
-from scipy.io import wavfile
-from scipy.signal import spectrogram
+from esc.data.audio_signal import signal_data
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -33,26 +31,6 @@ def load_clip(filename):
     return payload
 
 
-def signal_data(payload):
-    rate, signal = wavfile.read(BytesIO(payload))
-    if signal.dtype.kind in "iu":
-        info = np.iinfo(signal.dtype)
-        if signal.dtype.kind == "u":
-            signal = (signal.astype(float) - (info.max + 1) / 2) / ((info.max + 1) / 2)
-        else:
-            signal = signal.astype(float) / max(abs(info.min), info.max)
-    else:
-        signal = signal.astype(float)
-    if signal.ndim == 2:
-        signal = signal.mean(axis=1)
-    if rate <= 0 or len(signal) < 1024 or not np.isfinite(signal).all():
-        raise ValueError("Invalid audio samples")
-    f, t, power = spectrogram(signal, fs=rate, window="hann",
-                               nperseg=1024, noverlap=768, scaling="density")
-    db = 10 * np.log10(np.maximum(power, 1e-15))
-    return rate, signal, f, t, db
-
-
 def render_clip(filename, key):
     if not st.checkbox("Listen and inspect signal", key=key):
         return
@@ -76,6 +54,7 @@ def render_clip(filename, key):
     wave.add_trace(go.Scatter(x=starts/rate, y=high, mode="lines", fill="tonexty",
                               line=dict(color=charts.BLUE, width=.7), showlegend=False))
     spec = go.Figure(go.Heatmap(x=t, y=f, z=db, colorscale="Viridis",
+                                zmin=max(-150, float(db.max())-80), zmax=float(db.max()),
                                 colorbar=dict(title="dB/Hz"),
                                 hovertemplate="%{x:.2f} s · %{y:.0f} Hz<br>%{z:.1f} dB/Hz<extra></extra>"))
     with st.container(key=f"esc_pair_{key}_signal"):
@@ -84,4 +63,4 @@ def render_clip(filename, key):
             charts.show(charts.style(wave, "Waveform", "Time (s)", "Amplitude"), key+"_wave")
         with right:
             charts.show(charts.style(spec, "Power spectrogram", "Time (s)", "Frequency (Hz)"), key+"_spec")
-    st.caption("Hann window · 1,024 samples · 75% overlap · power spectral density.")
+    st.caption("Hann window · 1,024 samples · 75% overlap · power spectral density · 80 dB display range (subject to numerical floor).")
