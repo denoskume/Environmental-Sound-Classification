@@ -4,64 +4,230 @@
 
 **Audio Signal Processing · Machine Learning · Zero-Shot Learning · Prompt Engineering**
 
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-CLAP-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](#streamlit-application)
+[![Tests](https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification/actions/workflows/tests.yml)
+
 </div>
 
-Zero-shot classification of environmental sounds using CLAP audio-text embeddings and ten prompt strategies on ESC-50.
+Environmental sound classification using pretrained contrastive audio-text embeddings. ESC evaluates ten prompt strategies on the ESC-50 dataset, analyses class-level recognition performance, and investigates the relationship between classification accuracy and AudioSet metadata.
 
-| Audio clips | Classes | Top-1 accuracy | Baseline | Gain |
+**Keywords:** Environmental sound classification · CLAP · Audio embeddings · Cosine similarity · Zero-shot learning · Prompt engineering · AudioSet · ESC-50
+
+## Contents
+
+- [Results](#results)
+- [Dataset](#dataset)
+- [Methodology](#methodology)
+- [Technical Challenges](#technical-challenges)
+- [Architecture](#architecture)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Streamlit Application](#streamlit-application)
+- [Validation](#validation)
+- [Reproducibility](#reproducibility)
+- [Limitations and Future Work](#limitations-and-future-work)
+- [References](#references)
+
+## Results
+
+| Audio clips | Classes | Prompt strategies | Top-1 accuracy | Top-5 accuracy |
 |---:|---:|---:|---:|---:|
-| 2,000 | 50 | 91.15% | 83.05% | +8.10 pts |
+| 2,000 | 50 | 10 | 91.15% | 99.00% |
+
+### Prompt strategy evaluation
+
+| Strategy | Template | Top-1 accuracy |
+|---|---|---:|
+| Audio Recording | `an audio recording of {}` | **91.15%** |
+| Sound Clip | `a sound clip of {}` | 87.60% |
+| Recording Sound | `a recording of the sound of {}` | 87.55% |
+| A Class | `a {}` | 87.00% |
+| Heard Sound | `the sound of {} can be heard` | 85.10% |
+| Sound Of A | `the sound of a {}` | 84.90% |
+| Sound Of | `the sound of {}` | 83.75% |
+| This Is Sound | `this is the sound of {}` | 83.10% |
+| Class Only (Baseline) | `{}` | 83.05% |
+| Environmental Sound | `an environmental sound of {}` | 81.85% |
+
+The best prompt improves Top-1 accuracy by **8.10 percentage points** over the class-only baseline.
+
+### Top-k and class-level performance
+
+| Metric | Accuracy |
+|---|---:|
+| Top-1 | 91.15% |
+| Top-2 | 95.80% |
+| Top-3 | 97.45% |
+| Top-5 | 99.00% |
+| Top-10 | 99.55% |
+
+![Top-k accuracy](outputs/figures/topk_accuracy_line.png)
+
+The best prompt correctly classifies 1,823 of the 2,000 clips. Nineteen classes achieve 100% accuracy. Insects (12.50%), footsteps (57.50%) and wind (57.50%) are the most difficult classes.
+
+![Class-wise performance](outputs/figures/classwise_accuracy_tables.png)
+
+### AudioSet correlation analysis
+
+| Variable | Pearson r | p-value | Spearman rho |
+|---|---:|---:|---:|
+| AudioSet quality (%) | 0.081 | 0.576 | 0.107 |
+| log10(AudioSet videos) | −0.181 | 0.210 | −0.066 |
+
+Neither association is statistically significant at the 5% level. The analysis uses manually mapped AudioSet categories.
+
+| Annotation quality | Dataset coverage |
+|---|---|
+| ![AudioSet quality](outputs/figures/all50_esc50_accuracy_vs_audioset_quality.png) | ![AudioSet coverage](outputs/figures/all50_esc50_accuracy_vs_audioset_coverage.png) |
+
+See [prediction data](reference/tables/predictions_best_prompt.csv), [prompt results](reference/tables/prompt_accuracy_results.csv), [class-wise results](reference/tables/classwise_accuracy.csv) and [correlation results](reference/tables/audioset_all50_correlation_summary.csv).
+
+## Dataset
+
+[ESC-50](https://github.com/karoldvl/ESC-50) contains 2,000 five-second recordings of environmental sounds, distributed evenly across 50 classes. The dataset includes animals, natural soundscapes, human non-speech sounds, domestic sounds, and exterior/urban sounds.
+
+The audio files are downloaded on demand. The class list, metadata preview and recorded predictions are available in [reference/tables/](reference/tables/). Audio attribution and the manually mapped AudioSet metadata are described in [data/README.md](data/README.md).
+
+## Methodology
+
+1. Download ESC-50 and validate its metadata and audio inventory.
+2. Generate ten text-prompt strategies for the 50 class labels.
+3. Compute audio and text embeddings using CLAP with fusion disabled.
+4. L2-normalize the embeddings and calculate cosine similarity.
+5. Rank the ten most similar classes and evaluate each prompt strategy.
+6. Analyse Top-k performance, class-wise accuracy and AudioSet correlations.
+
+![Classification pipeline](outputs/figures/clap_complete_zero_shot_pipeline.png)
+
+The optional cached mode reuses audio embeddings across the ten prompts. The mathematical operations used for classification are unchanged.
+
+[Detailed methodology](docs/methodology.md)
+
+## Technical Challenges
+
+| Challenge | Approach |
+|---|---|
+| Sensitivity to prompt wording | Evaluate ten templates on identical audio clips and class labels |
+| Uneven classification performance across sound classes | Examine class-wise accuracy, ranked predictions and the similarity margin |
+| Repeated audio encoding across prompt strategies | Reuse normalized audio embeddings within one evaluation run |
+| Mapping ESC-50 classes to AudioSet categories | Maintain a class-level mapping and compare Pearson and Spearman correlations |
+| Reproducibility across execution environments | Verify checkpoint hashes, dependency versions, ranked predictions and numerical differences |
+
+## Architecture
+
+```text
+.
+├── app/                 # Streamlit views and shared visualization
+├── data/                # Dataset download and AudioSet metadata
+├── docs/                # Architecture, methodology and validation
+├── notebooks/           # Experimental notebook
+├── outputs/             # Figures and experimental tables
+├── reference/           # Recorded evaluation tables and validation
+├── scripts/             # Dataset, pipeline and verification commands
+├── src/esc/
+│   ├── data/
+│   ├── models/
+│   ├── classification/
+│   ├── evaluation/
+│   ├── reporting/
+│   ├── config.py
+│   └── pipeline.py
+├── tests/
+├── .github/workflows/
+├── .streamlit/
+├── pyproject.toml
+├── requirements.txt
+└── streamlit_app.py
+```
+
+[Architecture details](docs/architecture.md)
 
 ## Installation
 
-Python 3.12.
+Python 3.12 is the tested runtime.
 
 ```bash
 python -m venv .venv
-python -m pip install -r requirements.txt
-python -m pip install -e . --no-deps
 ```
 
-Activate the virtual environment before installing dependencies.
+Activate the environment (`source .venv/bin/activate` on Linux/macOS, or `.venv\Scripts\Activate.ps1` on Windows PowerShell), then install the project:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The [requirements](requirements.txt) include CLAP, PyTorch, NumPy, pandas, SciPy, scikit-learn, librosa, Matplotlib, Streamlit and Plotly. For CPU-only inference, install the matching PyTorch CPU wheels before installing the remaining dependencies.
 
 ## Usage
 
 ```bash
+# Verify recorded metrics and regenerate reports
 python scripts/verify_results.py
 python scripts/run_pipeline.py --recorded
+
+# Full model inference
+python scripts/run_pipeline.py
+
+# Optional embedding cache
+python scripts/run_pipeline.py --cached
+
+# Software tests
 python -m pytest -q
 ```
 
-To download ESC-50 and run all ten inference strategies:
+The pipeline downloads the dataset if necessary. New runs are written to separate directories under `outputs/runs/`. Each inference run records the checkpoint hash, dependency versions and timing measurements.
 
-```bash
-python scripts/run_pipeline.py
-```
-
-An optional cached mode reuses audio embeddings across the ten strategies:
-
-```bash
-python scripts/run_pipeline.py --cached
-```
-
-Compare a completed inference run against the recorded benchmark with `python scripts/verify_results.py --run PATH_TO_RUN`.
-
-The recorded tables and figures remain in `outputs/`; new runs are written to separate directories under `outputs/runs/`. The `--recorded` mode regenerates reports without loading CLAP.
-
-## Reporting
-
-Each run generates standardized charts in its own `charts/` directory: prompt performance, top-k accuracy, class-wise accuracy, confusion matrix, similarity margins and AudioSet correlations. Recorded figures remain in `outputs/figures/`.
-
-## Streamlit application
-
-The dashboard provides six views: Overview, Dataset, Classification, Prompts, Analytics and Benchmark. It uses recorded predictions and evaluation tables without loading the CLAP checkpoint. Audio samples can be selected and played from ESC-50.
+## Streamlit Application
 
 ```bash
 python -m streamlit run streamlit_app.py
 ```
 
-## Documentation
+| View | Content |
+|---|---|
+| Overview | Key metrics, prompt performance and Top-k accuracy |
+| Dataset | Class distribution, metadata and audio sample explorer |
+| Classification | Recorded Top-10 predictions for selected ESC-50 clips |
+| Prompts | Comparison of text-prompt strategies |
+| Analytics | Class-level results, confusion matrix, margins and AudioSet correlations |
+| Benchmark | Execution timings and prediction agreement |
 
-[Architecture](docs/architecture.md) · [Methodology](docs/methodology.md) · [Validation](docs/validation.md) · [Dataset](data/README.md)
+The dashboard reads recorded predictions and evaluation tables. It does not require CLAP inference to display results.
 
-[Project portfolio](https://denoskume.github.io/portfolio/#/projects/clap-zero-shot)
+## Validation
+
+| Comparison | Result |
+|---|---:|
+| Prompt accuracies matching the recorded results | 10/10 |
+| Top-k accuracy metrics matching | 10/10 |
+| Top-1 predictions matching | 2,000/2,000 |
+| Complete Top-10 rankings matching | 1,999/2,000 |
+| Maximum absolute similarity difference | 1.669 × 10⁻⁶ |
+
+The cached CPU benchmark processed all 2,000 clips and ten prompt strategies in **239.81 s**. It preserves all recorded accuracy metrics. One clip has a swap at ranks 9 and 10; the strict numerical comparison at a tolerance of 10⁻⁶ did not pass. The uncached mode remains available as the default. The cached and notebook runtimes were measured in different environments.
+
+[Validation protocol and diagnostic results](docs/validation.md) · [Cached run summary](reference/validation/cached_run.json)
+
+## Reproducibility
+
+The [dataset metadata](data/metadata/), [recorded results](reference/tables/), [experimental outputs](outputs/) and [notebook](notebooks/main.ipynb) are included. Follow [Installation](#installation), [Usage](#usage) and [Validation](#validation) to reproduce and verify the results.
+
+## Limitations and Future Work
+
+- **Prompt selection:** The same ESC-50 dataset is used to compare prompts and report the best result. A separate evaluation dataset would help assess generalisation.
+- **Dataset diversity:** ESC-50 contains 50 predefined classes and short audio clips. Additional datasets and longer recordings could extend the evaluation.
+- **Classification:** Similarity scores are not calibrated probabilities. Open-set rejection and recordings containing multiple simultaneous sounds require further investigation.
+- **AudioSet mapping:** Some categories have broader meanings than their corresponding ESC-50 labels; the correlations remain exploratory.
+
+## References
+
+1. Piczak, K. J. (2015). [ESC: Dataset for Environmental Sound Classification](https://doi.org/10.1145/2733373.2806390). *ACM Multimedia*. — Environmental sound evaluation dataset.
+2. Wu, Y., et al. (2023). [Large-scale Contrastive Language-Audio Pretraining with Feature Fusion and Keyword-to-Caption Augmentation](https://arxiv.org/abs/2211.06687). *ICASSP*. — Contrastive audio-text learning and CLAP.
+3. Gemmeke, J. F., et al. (2017). [Audio Set: An ontology and human-labeled dataset for audio events](https://doi.org/10.1109/ICASSP.2017.7952261). *ICASSP*. — Audio event ontology and dataset.
+
+## Project
+
+**Denos Kume** · [Project portfolio](https://denoskume.github.io/portfolio/#/projects/clap-zero-shot)
+

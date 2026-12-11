@@ -26,12 +26,16 @@ with sync_playwright() as p:
         boxes = pair.locator('[data-testid="stColumn"]').evaluate_all("els => els.map(e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}})")
         assert len(boxes) == 2 and abs(boxes[0]["h"]-boxes[1]["h"]) <= 2, boxes
         assert boxes[1]["x"] > boxes[0]["x"] and abs(boxes[0]["y"]-boxes[1]["y"]) <= 2, boxes
-    page.set_viewport_size({"width": 390, "height": 844})
+    # A new mobile session must start with the sidebar closed.
+    page = browser.new_page(viewport={"width": 390, "height": 844})
     page.goto(URL)
     pair = page.locator('.st-key-esc_pair_overview')
     pair.locator('[data-testid="stPlotlyChart"]').nth(1).wait_for(timeout=60000)
     page.wait_for_timeout(800)
     boxes = pair.locator('[data-testid="stColumn"]').evaluate_all("els => els.map(e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}})")
     assert boxes[1]["y"] > boxes[0]["y"], boxes
+    assert boxes[0]["x"] < 35, boxes
+    bounds = page.locator('[data-testid="stMainBlockContainer"]').bounding_box()
+    assert bounds["x"] < 35 and bounds["width"] >= 350, bounds
     page.screenshot(path=str(OUT / "overview-mobile.png"), full_page=True)
     browser.close()

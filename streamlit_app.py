@@ -4,7 +4,7 @@ from app.components import ROOT, read_tables
 from app.views import overview, dataset, classification, prompts, analytics, benchmark
 
 st.set_page_config(page_title="Environmental Sound Classification", page_icon=":material/audio_file:",
-                   layout="wide", initial_sidebar_state="expanded")
+                   layout="wide", initial_sidebar_state="auto")
 st.html("<style>" + (ROOT / "app" / "dashboard.css").read_text(encoding="utf-8") + "</style>")
 
 PAGES = {
