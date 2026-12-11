@@ -45,7 +45,7 @@ def signal_data(payload):
         signal = signal.astype(float)
     if signal.ndim == 2:
         signal = signal.mean(axis=1)
-    if rate <= 0 or len(signal) < 256 or not np.isfinite(signal).all():
+    if rate <= 0 or len(signal) < 1024 or not np.isfinite(signal).all():
         raise ValueError("Invalid audio samples")
     f, t, power = spectrogram(signal, fs=rate, window="hann",
                                nperseg=1024, noverlap=768, scaling="density")

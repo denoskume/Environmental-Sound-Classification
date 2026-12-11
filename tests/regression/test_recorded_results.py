@@ -23,3 +23,8 @@ def test_report_rebuild(tmp_path):
         "prompt_performance", "topk_performance", "classwise_performance",
         "confusion_matrix", "similarity_margin", "audioset_correlations"
     }
+
+    assert pd.read_csv(output / "tables/family_accuracy.csv").samples.sum() == 2000
+    assert pd.read_csv(output / "tables/error_pairs.csv").clips.sum() == 177
+    assert pd.read_csv(output / "tables/rank_distribution.csv").clips.sum() == 2000
+    assert len(pd.read_csv(output / "tables/class_metrics.csv")) == 50

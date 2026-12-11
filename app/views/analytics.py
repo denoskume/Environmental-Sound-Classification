@@ -55,6 +55,13 @@ def render(t):
         st.subheader("Correlation results")
         table(corr.round(4), height=150, key="analytics_corr")
         st.caption("Exploratory class-level correlations; neither association is significant at the 5% level.")
+        with st.expander("Error pairs and rank distribution"):
+            pairs = error_pairs(p)
+            table(pairs, height=340, key="analytics_errors_table")
+            download_table(pairs, "error_pairs.csv", "analytics_error_download")
+            ranks = rank_distribution(p)
+            table(ranks, height=300, key="analytics_ranks_table")
+            download_table(ranks, "rank_distribution.csv", "analytics_rank_download")
         with st.expander("Class-wise results"):
             table(metrics.round(4), height=420, key="analytics_class_table")
             download_table(metrics, "class_metrics.csv", "analytics_download")

@@ -3,6 +3,8 @@ from esc.config import AUDIOSET_METADATA
 from esc.reporting.charts import export_charts
 from esc.evaluation.metrics import classwise_accuracy, topk_accuracy, summary
 from esc.evaluation.correlation import correlate
+from esc.evaluation.diagnostics import (annotate, grouped_accuracy, error_pairs,
+                                        class_metrics, rank_distribution, margin_curve)
 from esc.reporting.visualization import prompt_report, classwise_report, topk_report, audioset_report, published_report
 
 
@@ -13,6 +15,7 @@ def export_reports(results, predictions, output_dir):
     cls = classwise_accuracy(predictions)
     topk = topk_accuracy(predictions)
     merged, corr = correlate(cls, AUDIOSET_METADATA)
+    data = annotate(predictions)
     for name, table in {
         "prompt_accuracy_results": results,
         "predictions_best_prompt": predictions,
@@ -21,6 +24,12 @@ def export_reports(results, predictions, output_dir):
         "audioset_all50_metadata_vs_esc50_accuracy": merged,
         "audioset_all50_correlation_summary": corr,
         "results_summary": summary(results, topk),
+        "family_accuracy": grouped_accuracy(data, "family"),
+        "fold_accuracy": grouped_accuracy(data, "fold").sort_values("fold"),
+        "error_pairs": error_pairs(data),
+        "class_metrics": class_metrics(data),
+        "rank_distribution": rank_distribution(data),
+        "margin_coverage": margin_curve(data),
     }.items():
         table.to_csv(tables / f"{name}.csv", index=False)
     prompt_report(results, tables, figures)

@@ -73,7 +73,7 @@ The best prompt correctly classifies 1,823 of the 2,000 clips. Nineteen classes 
 
 ![Most frequent classification errors](outputs/figures/error_pairs.svg)
 
-The five sound families each contain 400 clips. Error pairs identify where the model confuses similar sound events.
+The five sound families each contain 400 clips. Domestic sounds achieve 94.00% accuracy, while animal sounds achieve 86.25%. The most frequent confusion is insects classified as cow (17 clips), followed by footsteps classified as door wood knock (13 clips).
 
 ### AudioSet correlation analysis
 
@@ -183,7 +183,7 @@ python scripts/run_pipeline.py --cached
 python -m pytest -q
 ```
 
-The pipeline downloads the dataset if necessary. New runs are written to separate directories under `outputs/runs/`. Each inference run records the checkpoint hash, dependency versions and timing measurements.
+The pipeline downloads the dataset if necessary. New runs are written to separate directories under `outputs/runs/`, including per-class precision, recall and F1, error pairs, family and fold accuracy, rank distributions and margin-coverage tables. Each inference run records the checkpoint hash, dependency versions and timing measurements.
 
 ## Streamlit Application
 

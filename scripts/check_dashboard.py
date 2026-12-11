@@ -16,6 +16,14 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT / f"{view}.png"), full_page=True)
         errors = page.locator('[data-testid="stException"]')
         assert errors.count() == 0, (view, errors.all_inner_texts())
+    # Exercise an actual dataset recording, not an artificial audio fixture.
+    page.goto(f"{URL}/?view=dataset")
+    page.get_by_role("checkbox", name="Listen and inspect signal").check()
+    signal = page.locator('.st-key-esc_pair_dataset_audio_signal')
+    signal.locator('[data-testid="stPlotlyChart"]').nth(1).wait_for(timeout=60000)
+    assert page.locator("audio").count() >= 1
+    assert page.locator('[data-testid="stException"]').count() == 0
+    page.screenshot(path=str(OUT / "dataset-signal.png"), full_page=True)
     for width in (1280, 1365):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(URL)

@@ -1,6 +1,5 @@
 """Shared, responsive Plotly figures; source values remain unchanged."""
 import pandas as pd
-import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -125,11 +124,13 @@ def counts(data, key, title):
 
 
 def ranks(data):
-    fig = go.Figure(go.Bar(x=data["rank"], y=data.clips, marker_color=[TEAL]+[BLUE]*9+[ORANGE],
-                           customdata=data.percent, text=data.clips,
-                           hovertemplate="Rank %{x}<br>%{y} clips (%{customdata:.2f}%)<extra></extra>"))
-    fig.update_yaxes(type="log")
-    return style(fig, "Rank of the true class (log scale)", "Rank", "Audio clips")
+    d = data.iloc[1:]
+    fig = go.Figure(go.Bar(x=d["rank"], y=d.clips, marker_color=[BLUE]*9+[ORANGE],
+                           customdata=d.percent, text=d.clips, textposition="outside",
+                           hovertemplate="Rank %{x}<br>%{y} clips (%{customdata:.2f}% of dataset)<extra></extra>"))
+    fig.update_xaxes(type="category")
+    fig.update_yaxes(range=[0, max(1, d.clips.max()) * 1.18])
+    return style(fig, "True-class rank among Top-1 errors", "Rank", "Audio clips")
 
 
 def errors(data):
