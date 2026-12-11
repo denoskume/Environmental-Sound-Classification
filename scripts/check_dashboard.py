@@ -13,8 +13,9 @@ with sync_playwright() as p:
         page.goto(f"{URL}/?view={view}")
         page.get_by_role("heading", name=view.title(), exact=True).wait_for(timeout=60000)
         page.locator('[data-testid="stPlotlyChart"]').first.wait_for(timeout=60000)
-        assert page.locator('[data-testid="stException"]').count() == 0
         page.screenshot(path=str(OUT / f"{view}.png"), full_page=True)
+        errors = page.locator('[data-testid="stException"]')
+        assert errors.count() == 0, (view, errors.all_inner_texts())
     for width in (1280, 1365):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(URL)

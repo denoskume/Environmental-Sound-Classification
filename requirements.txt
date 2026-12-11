@@ -13,6 +13,7 @@ matplotlib
 tqdm
 requests
 pytest
+pyarrow==19.0.1
 streamlit>=1.52,<2
 plotly==6.5.2
 -e .

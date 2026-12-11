@@ -34,3 +34,6 @@
 @container esc-charts (max-width:760px){[class*="st-key-esc_pair_"] [data-testid="stHorizontalBlock"]{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1020px){[data-testid="stMainBlockContainer"]{padding:5.5rem 1rem 1.5rem!important}.esc-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){[data-testid="stMainBlockContainer"]{padding:5.5rem .65rem 1rem!important}.esc-kpi{padding:12px;min-height:90px}.esc-kpi-value{font-size:22px}}
+
+/* Apply a consistent sidebar width to Streamlit's current sidebar structure. */
+[data-testid="stSidebar"]:not([aria-expanded="false"]){width:232px!important;min-width:232px!important;max-width:232px!important}

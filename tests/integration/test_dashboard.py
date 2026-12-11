@@ -1,13 +1,15 @@
 """Exercise all six views using Streamlit's application test harness."""
+from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+ENTRYPOINT = Path(__file__).resolve().parents[2] / "streamlit_app.py"
 PAGES = ["overview", "dataset", "classification", "prompts", "analytics", "benchmark"]
 
 
 @pytest.mark.parametrize("view", PAGES)
 def test_dashboard_views(view):
-    app = AppTest.from_file("streamlit_app.py", default_timeout=30)
+    app = AppTest.from_file(ENTRYPOINT, default_timeout=30)
     app.query_params["view"] = view
     app.run()
     assert not app.exception
@@ -15,7 +17,7 @@ def test_dashboard_views(view):
 
 
 def test_navigation():
-    app = AppTest.from_file("streamlit_app.py", default_timeout=30).run()
+    app = AppTest.from_file(ENTRYPOINT, default_timeout=30).run()
     app.sidebar.button(key="esc_nav_classification").click().run()
     assert not app.exception
     assert app.title[0].value == "Classification"
