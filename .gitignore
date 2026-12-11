@@ -12,3 +12,4 @@ data/processed/*
 data/ESC-50-master/
 data/ESC50.zip
 outputs/runs/
+model-check/

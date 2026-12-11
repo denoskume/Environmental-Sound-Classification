@@ -16,6 +16,7 @@ def run(*, recorded=False, dataset=None, checkpoint=None, output_dir=None):
         output_dir = ROOT / "outputs" / "runs" / stamp
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=False)
+    run_info = {}
     if recorded:
         results = pd.read_csv(REFERENCE_DIR / "prompt_accuracy_results.csv")
         predictions = pd.read_csv(REFERENCE_DIR / "predictions_best_prompt.csv")
@@ -24,10 +25,13 @@ def run(*, recorded=False, dataset=None, checkpoint=None, output_dir=None):
             (output_dir / "tables" / name).write_bytes((REFERENCE_DIR / name).read_bytes())
         mode = "recorded_predictions"
     else:
-        from esc.models.clap import load_model
+        from esc.models.clap import load_model, resolve_checkpoint, provenance, file_sha256
         folder = Path(dataset) if dataset else download_dataset(DATA_DIR)
         meta, classes, audio = load_dataset(folder)
+        checkpoint = resolve_checkpoint(checkpoint)
         model, device = load_model(checkpoint)
+        run_info = provenance(checkpoint, device)
+        run_info['metadata_sha256'] = file_sha256(folder / 'meta/esc50.csv')
         results, all_predictions = benchmark(model, meta, classes, device, audio, TOP_K)
         predictions = all_predictions[results.iloc[0].strategy]
         (output_dir / "tables").mkdir(exist_ok=True)
@@ -38,6 +42,6 @@ def run(*, recorded=False, dataset=None, checkpoint=None, output_dir=None):
             table.to_csv(output_dir / "tables" / f"predictions_{strategy}.csv", index=False)
         mode = "model_inference"
     export_reports(results, predictions, output_dir)
-    (output_dir / "run.json").write_text(json.dumps({"mode": mode, "checkpoint": str(checkpoint) if checkpoint else None, "checkpoint_note": "Notebook used default load_ckpt(); exact historical checkpoint not recorded."}, indent=2), encoding="utf-8")
+    (output_dir / "run.json").write_text(json.dumps({"mode": mode, **run_info}, indent=2), encoding="utf-8")
     print(f"Results: {output_dir}")
     return output_dir

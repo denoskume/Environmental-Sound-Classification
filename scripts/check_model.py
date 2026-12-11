@@ -1,0 +1,49 @@
+"""Smoke test of real CLAP inference on five recorded ESC-50 samples."""
+from pathlib import Path
+import json
+import urllib.request
+import numpy as np
+import pandas as pd
+from esc.config import REFERENCE_DIR
+from esc.classification.prompts import PROMPT_TEMPLATES
+from esc.classification.inference import evaluate_template
+from esc.models.clap import load_model, resolve_checkpoint, provenance, file_sha256
+
+def main():
+    directory = Path("model-check")
+    directory.mkdir(exist_ok=True)
+    reference = pd.read_csv(REFERENCE_DIR / "predictions_best_prompt.csv")
+    samples = reference[reference.true_class.isin(["dog", "cat", "insects", "wind", "footsteps"])].groupby("true_class", sort=True).head(1)
+    assert len(samples) == 5
+    classes = sorted(reference.true_class.unique())
+    for name in samples.filename:
+        path = directory / name
+        if not path.exists():
+            urllib.request.urlretrieve(f"https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/{name}", path)
+    checkpoint = resolve_checkpoint()
+    model, device = load_model(checkpoint)
+    info = provenance(checkpoint, device)
+    info["audio_sha256"] = {name: file_sha256(directory / name) for name in samples.filename}
+    meta = samples[["filename", "true_class"]].rename(columns={"true_class": "category"})
+    result = evaluate_template(model, meta, classes, PROMPT_TEMPLATES["audio_recording"], "audio_recording", device, directory)
+    pred = result["predictions"]
+    expected = samples.set_index("filename").loc[pred.filename]
+    score_columns = [f"top{i}_similarity" for i in range(1, 11)]
+    rank_columns = [f"top{i}_class" for i in range(1, 11)]
+    scores = pred[score_columns].to_numpy()
+    assert len(pred) == 5 and pred.filename.is_unique
+    assert np.isfinite(scores).all() and (np.abs(scores) <= 1 + 1e-6).all()
+    assert (np.diff(scores, axis=1) <= 0).all()
+    assert pred[rank_columns].apply(lambda row: len(set(row)) == 10 and set(row) <= set(classes), axis=1).all()
+    assert pred.predicted_class.eq(pred.top1_class).all()
+    info["samples"] = len(pred)
+    info["top1_matches_reference"] = int((pred.predicted_class.to_numpy() == expected.predicted_class.to_numpy()).sum())
+    info["top10_rankings_match_reference"] = int((pred[rank_columns].to_numpy() == expected[rank_columns].to_numpy()).all(axis=1).sum())
+    info["maximum_similarity_difference"] = float(np.abs(scores - expected[score_columns].to_numpy()).max())
+    pred.to_csv(directory / "predictions.csv", index=False)
+    (directory / "report.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+    print(json.dumps(info, indent=2))
+
+
+if __name__ == "__main__":
+    main()
