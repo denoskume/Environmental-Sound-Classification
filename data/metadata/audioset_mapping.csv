@@ -1,0 +1,51 @@
+esc50_key,AudioSet Label,AudioSet Quality (%),AudioSet Videos
+"airplane","Aircraft",89,5476
+"breathing","Breathing",80,1015
+"brushing_teeth","Toothbrush",70,74
+"can_opening","Opening or closing",80,6367
+"car_horn","Car horn, honking",80,504
+"cat","Cat",100,3964
+"chainsaw","Chainsaw",100,1787
+"chirping_birds","Bird vocalization, bird call, bird song",100,6372
+"church_bells","Church bell",90,1202
+"clapping","Clapping",80,1416
+"clock_alarm","Alarm clock",70,582
+"clock_tick","Tick-tock",70,253
+"coughing","Cough",100,871
+"cow","Moo",90,689
+"crackling_fire","Crackle",80,554
+"crickets","Cricket",100,859
+"crow","Crow",80,943
+"crying_baby","Baby cry, infant cry",100,2390
+"dog","Dog",100,13705
+"door_wood_creaks","Creak",80,544
+"door_wood_knock","Knock",70,279
+"drinking_sipping","Drinking, sipping",70,170
+"engine","Engine",100,16245
+"fireworks","Fireworks",100,3051
+"footsteps","Walk, footsteps",90,1683
+"frog","Croak",90,380
+"glass_breaking","Glass",90,845
+"hand_saw","Sawing",100,804
+"helicopter","Helicopter",100,3698
+"hen","Cluck",90,2483
+"insects","Insect",80,3164
+"keyboard_typing","Computer keyboard",100,2042
+"laughing","Laughter",100,5696
+"mouse_click","Clicking",70,183
+"pig","Oink",100,1784
+"pouring_water","Pour",90,394
+"rain","Rain",80,4951
+"rooster","Chicken, rooster",90,6352
+"sea_waves","Waves, surf",80,891
+"sheep","Bleat",100,2078
+"siren","Siren",100,8498
+"sneezing","Sneeze",100,1200
+"snoring","Snoring",100,2334
+"thunderstorm","Thunder",90,1296
+"toilet_flush","Toilet flush",90,2243
+"train","Rail transport",100,9052
+"vacuum_cleaner","Vacuum cleaner",90,1974
+"washing_machine","Washing machine",80,1053
+"water_drops","Drip",80,297
+"wind","Wind",100,6805

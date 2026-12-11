@@ -6,4 +6,42 @@
 
 </div>
 
-[View the project details, figures and results on the portfolio](https://denoskume.github.io/portfolio/#/projects/clap-zero-shot)
+Zero-shot classification of environmental sounds using CLAP audio-text embeddings and ten prompt strategies on ESC-50.
+
+| Audio clips | Classes | Top-1 accuracy | Baseline | Gain |
+|---:|---:|---:|---:|---:|
+| 2,000 | 50 | 91.15% | 83.05% | +8.10 pts |
+
+## Installation
+
+Python 3.12.
+
+```bash
+python -m venv .venv
+python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
+```
+
+Activate the virtual environment before installing dependencies.
+
+## Usage
+
+```bash
+python scripts/verify_results.py
+python scripts/run_pipeline.py --recorded
+python -m pytest -q
+```
+
+To download ESC-50 and run all ten inference strategies:
+
+```bash
+python scripts/run_pipeline.py
+```
+
+The recorded tables and figures remain in `outputs/`; new runs are written to separate directories under `outputs/runs/`. The `--recorded` mode regenerates reports without loading CLAP.
+
+## Documentation
+
+[Architecture](docs/architecture.md) · [Methodology](docs/methodology.md) · [Validation](docs/validation.md) · [Dataset](data/README.md)
+
+[Project portfolio](https://denoskume.github.io/portfolio/#/projects/clap-zero-shot)

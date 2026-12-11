@@ -10,3 +10,4 @@ matplotlib
 tqdm
 requests
 ipykernel
+pytest
