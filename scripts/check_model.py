@@ -7,6 +7,7 @@ import pandas as pd
 from esc.config import REFERENCE_DIR
 from esc.classification.prompts import PROMPT_TEMPLATES
 from esc.classification.inference import evaluate_template
+from esc.evaluation.benchmark import benchmark
 from esc.models.clap import load_model, resolve_checkpoint, provenance, file_sha256
 
 def main():
@@ -42,7 +43,21 @@ def main():
     info["maximum_similarity_difference"] = float(np.abs(scores - expected[score_columns].to_numpy()).max())
     pred.to_csv(directory / "predictions.csv", index=False)
     (directory / "report.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+    # Compare both execution modes on identical clips and all ten prompts.
+    uncached_timing, cached_timing = {}, {}
+    _, uncached = benchmark(model, meta, classes, device, directory, timing=uncached_timing)
+    _, cached = benchmark(model, meta, classes, device, directory, cached=True, timing=cached_timing)
+    comparisons = {}
+    for strategy in PROMPT_TEMPLATES:
+        a, b = uncached[strategy], cached[strategy]
+        error = float(np.abs(a[score_columns].to_numpy() - b[score_columns].to_numpy()).max())
+        ranks_match = bool(a[rank_columns].equals(b[rank_columns]))
+        comparisons[strategy] = {"rankings_match": ranks_match, "max_score_delta": error}
+    info["cache_validation"] = {"uncached": uncached_timing, "cached": cached_timing,
+                                "comparisons": comparisons}
+    (directory / "report.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     print(json.dumps(info, indent=2))
+    assert all(v["rankings_match"] and v["max_score_delta"] <= 1e-6 for v in comparisons.values()), "Cached predictions differ"
 
 
 if __name__ == "__main__":

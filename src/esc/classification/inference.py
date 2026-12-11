@@ -5,7 +5,7 @@ from tqdm import tqdm
 from esc.classification.embeddings import get_text_embeddings, get_audio_embedding
 
 
-def evaluate_template(model, meta, classes, template, strategy_name, device, audio_dir, top_k=10):
+def evaluate_template(model, meta, classes, template, strategy_name, device, audio_dir, top_k=10, audio_cache=None):
     """
     Evaluate one prompt strategy on ESC-50.
 
@@ -31,7 +31,8 @@ def evaluate_template(model, meta, classes, template, strategy_name, device, aud
         audio_path = audio_dir / row["filename"]
         true_class = row["category"]
 
-        audio_embed = get_audio_embedding(model, audio_path, device)
+        audio_embed = (get_audio_embedding(model, audio_path, device)
+                       if audio_cache is None else audio_cache[row['filename']])
         similarity = (audio_embed @ text_embed.T).squeeze(0)
 
         top_values, top_indices = torch.topk(similarity, k=top_k)

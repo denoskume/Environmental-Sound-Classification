@@ -5,6 +5,7 @@ on:
       - 'requirements.txt'
       - 'src/esc/models/**'
       - 'src/esc/classification/**'
+      - 'src/esc/evaluation/benchmark.py'
       - 'scripts/check_model.py'
       - '.github/workflows/model-check.yml'
   workflow_dispatch:

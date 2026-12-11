@@ -38,6 +38,12 @@ To download ESC-50 and run all ten inference strategies:
 python scripts/run_pipeline.py
 ```
 
+An optional cached mode reuses audio embeddings across the ten strategies:
+
+```bash
+python scripts/run_pipeline.py --cached
+```
+
 Compare a completed inference run against the recorded benchmark with `python scripts/verify_results.py --run PATH_TO_RUN`.
 
 The recorded tables and figures remain in `outputs/`; new runs are written to separate directories under `outputs/runs/`. The `--recorded` mode regenerates reports without loading CLAP.

@@ -7,6 +7,7 @@ from esc.pipeline import run
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--recorded", action="store_true", help="Rebuild reports without model inference")
+    parser.add_argument("--cached", action="store_true", help="Reuse audio embeddings within this run")
     parser.add_argument("--dataset", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--output-dir", type=Path)

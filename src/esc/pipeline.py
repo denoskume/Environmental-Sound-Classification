@@ -10,7 +10,9 @@ from esc.evaluation.benchmark import benchmark
 from esc.reporting.tables import export_reports
 
 
-def run(*, recorded=False, dataset=None, checkpoint=None, output_dir=None):
+def run(*, recorded=False, dataset=None, checkpoint=None, output_dir=None, cached=False):
+    if recorded and cached:
+        raise ValueError('Caching applies only to model inference')
     if output_dir is None:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         output_dir = ROOT / "outputs" / "runs" / stamp
@@ -32,7 +34,10 @@ def run(*, recorded=False, dataset=None, checkpoint=None, output_dir=None):
         model, device = load_model(checkpoint)
         run_info = provenance(checkpoint, device)
         run_info['metadata_sha256'] = file_sha256(folder / 'meta/esc50.csv')
-        results, all_predictions = benchmark(model, meta, classes, device, audio, TOP_K)
+        timing = {}
+        results, all_predictions = benchmark(model, meta, classes, device, audio, TOP_K,
+                                             cached=cached, timing=timing)
+        run_info['benchmark'] = timing
         predictions = all_predictions[results.iloc[0].strategy]
         (output_dir / "tables").mkdir(exist_ok=True)
         meta.head(20).to_csv(output_dir / "tables/esc50_metadata_preview.csv", index=False)
