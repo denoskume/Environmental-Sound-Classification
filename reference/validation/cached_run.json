@@ -1,0 +1,44 @@
+{
+  "samples": 2000,
+  "top1_labels_match": 2000,
+  "top10_rankings_match": 1999,
+  "maximum_similarity_difference": 0.0000016689300537109375,
+  "score_cells_outside_tolerance": 47,
+  "prompt_accuracies_match": true,
+  "topk_accuracy_deltas_pp": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "rank_changes": [
+    {
+      "filename": "1-81001-A-30.wav",
+      "ranks": [
+        9,
+        10
+      ],
+      "recorded": [
+        "engine",
+        "clock_alarm"
+      ],
+      "fresh": [
+        "clock_alarm",
+        "engine"
+      ]
+    }
+  ],
+  "cached_benchmark": {
+    "audio_encodings": 2000,
+    "audio_encoding_seconds": 206.199792288,
+    "benchmark_seconds": 239.810911085
+  },
+  "full_run_url": "https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification/actions/runs/48870092016",
+  "review_url": "https://github.com/denoskume/CLAP-Zero-Shot-Audio-Classification/actions/runs/48871578330"
+}

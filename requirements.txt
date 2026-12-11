@@ -13,3 +13,6 @@ matplotlib
 tqdm
 requests
 pytest
+streamlit>=1.52,<2
+plotly==6.5.2
+-e .

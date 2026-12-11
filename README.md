@@ -52,6 +52,14 @@ The recorded tables and figures remain in `outputs/`; new runs are written to se
 
 Each run generates standardized charts in its own `charts/` directory: prompt performance, top-k accuracy, class-wise accuracy, confusion matrix, similarity margins and AudioSet correlations. Recorded figures remain in `outputs/figures/`.
 
+## Streamlit application
+
+The dashboard provides six views: Overview, Dataset, Classification, Prompts, Analytics and Benchmark. It uses recorded predictions and evaluation tables without loading the CLAP checkpoint. Audio samples can be selected and played from ESC-50.
+
+```bash
+python -m streamlit run streamlit_app.py
+```
+
 ## Documentation
 
 [Architecture](docs/architecture.md) · [Methodology](docs/methodology.md) · [Validation](docs/validation.md) · [Dataset](data/README.md)
