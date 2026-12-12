@@ -196,13 +196,13 @@ python -m streamlit run streamlit_app.py
 |---|---|
 | Overview | Key metrics, prompt performance and Top-k accuracy |
 | Dataset | Sound-family and fold distributions, audio player, waveform and spectrogram |
-| Live Classification | On-demand CLAP inference on ESC-50 samples or uploaded WAV files; compare the ten prompts and download ranked predictions |
+| Live Classification | Inference workspace for new WAV uploads or microphone clips; custom candidate classes, predefined/custom prompts and sensitivity analysis |
 | Classification | Top-10 predictions, audio signal analysis and correct/incorrect filters |
 | Prompts | Prompt accuracy and gain over the baseline |
 | Analytics | Precision–recall, F1, error pairs, rank distribution, coverage, confusion matrix and AudioSet correlations |
 | Benchmark | Execution timings, time breakdown and prediction agreement |
 
-Recorded views load the saved evaluation tables. Live Classification runs CLAP on demand, with up to 20 WAV recordings per execution, up to 30 seconds each. The first run downloads the verified model checkpoint. Server memory and execution limits apply; the full ESC-50 benchmark remains available through the command-line pipeline.
+Recorded views load the saved evaluation tables. Live Classification runs CLAP on demand on new audio only, with up to 20 WAV recordings per execution, up to 10 seconds each. It supports the 50 ESC-50 labels or 2–50 custom classes, the ten predefined templates and up to five custom templates. It compares all candidate-class similarities and Top-1/Top-2 margins across prompts without treating agreement as accuracy. Microphone input records a clip before inference; continuous streaming is not implemented. The first run downloads the verified model checkpoint. Server memory and execution limits apply; the full ESC-50 benchmark remains available through the command-line pipeline.
 
 ## Validation
 

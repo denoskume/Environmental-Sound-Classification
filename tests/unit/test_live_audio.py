@@ -15,3 +15,26 @@ def test_valid_wav():
 def test_invalid_wav():
     with pytest.raises(ValueError):
         validate_audio(b"not an audio file")
+
+
+from esc.classification.live import parse_classes, parse_templates
+
+
+def test_custom_classes():
+    assert parse_classes("dog barking\nrain\ncar engine") == ["dog barking", "rain", "car engine"]
+
+
+@pytest.mark.parametrize("text", ["dog", "Dog\ndog", "door_knock\ndoor knock"])
+def test_invalid_classes(text):
+    with pytest.raises(ValueError):
+        parse_classes(text)
+
+
+def test_custom_prompts():
+    assert parse_templates("a sound of {}\n{} nearby") == {"custom_1": "a sound of {}", "custom_2": "{} nearby"}
+
+
+@pytest.mark.parametrize("text", ["no placeholder", "{name}", "{} {}", "{foo} {}", "{}\n{}"])
+def test_invalid_prompts(text):
+    with pytest.raises(ValueError):
+        parse_templates(text)
