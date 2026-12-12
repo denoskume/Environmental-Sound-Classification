@@ -69,3 +69,11 @@ def audio_sample(filename, key):
     render_clip(filename, key)
     st.caption("Audio source: [ESC-50](https://github.com/karoldvl/ESC-50) · "
                "[Recording attribution](https://github.com/karoldvl/ESC-50/blob/master/meta/esc50.csv).")
+
+
+@st.cache_data(show_spinner=False)
+def read_audio_projection() -> tuple[pd.DataFrame, list[float]]:
+    """Load the computed CLAP projection and its explained-variance metadata."""
+    data = pd.read_csv(TABLES / "esc50_audio_pca.csv")
+    report = json.loads((ROOT / "reference/validation/audio_pca.json").read_text(encoding="utf-8"))
+    return data, report["explained_variance_ratio"]

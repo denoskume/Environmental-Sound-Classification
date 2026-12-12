@@ -3,7 +3,7 @@
 import streamlit as st
 from app import charts
 from esc.evaluation.diagnostics import annotate, grouped_accuracy
-from app.components import audio_sample, cards, fmt_label, page_title, table
+from app.components import audio_sample, cards, fmt_label, page_title, table, read_audio_projection
 
 
 def render(t: dict) -> None:
@@ -21,8 +21,11 @@ def render(t: dict) -> None:
             charts.show(charts.counts(grouped_accuracy(p, "family"), "family", "Clips by sound family"),
                         "dataset_families")
         with right:
-            charts.show(charts.counts(grouped_accuracy(p, "fold").sort_values("fold"), "fold", "Clips by ESC-50 fold"),
-                        "dataset_folds")
+            projection, variance = read_audio_projection()
+            charts.show(charts.audio_pca(projection, variance), "dataset_pca")
+    st.caption("PCA: two principal components of 2,000 L2-normalized CLAP audio embeddings. "
+               "Colors represent sound families; axes show explained variance. "
+               "The projection is descriptive, not a measure of classification accuracy.")
     with st.container(border=True, key="esc_panel_samples"):
         st.subheader("Audio sample explorer")
         category = st.selectbox("Sound class", sorted(p.true_class.unique()),

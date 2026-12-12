@@ -275,3 +275,36 @@ def live_sensitivity(selected: pd.DataFrame, names: dict) -> tuple[go.Figure, go
     bar.update_yaxes(categoryorder="array", categoryarray=ids, autorange="reversed",
                      tickangle=0, showgrid=False, tickfont=dict(size=11))
     return matrix, bar, winners
+
+
+def audio_pca(projection: pd.DataFrame, variance: list[float]) -> go.Figure:
+    """Display measured audio PCA coordinates with sound-family colors and variance."""
+    from esc.evaluation.diagnostics import GROUPS
+
+    colors = ["#005FCC", "#167C80", "#A45BB3", "#C2410C", "#64748B"]
+    short = ["Animals", "Nature", "Human", "Domestic", "Urban"]
+    fig = go.Figure()
+    for family, label, color in zip(GROUPS, short, colors):
+        group = projection.loc[projection.family.eq(family)]
+        fig.add_trace(go.Scattergl(
+            x=group.pc1, y=group.pc2, mode="markers", name=label,
+            marker=dict(size=5, color=color, opacity=.65),
+            customdata=group[["true_class", "filename", "family", "fold"]].to_numpy(),
+            hovertemplate="%{customdata[2]}<br>%{customdata[0]}<br>"
+                          "%{customdata[1]} · Fold %{customdata[3]}<br>"
+                          "PC1: %{x:.3f} · PC2: %{y:.3f}<extra></extra>",
+        ))
+    fig = style(fig, "PCA of audio embeddings",
+                f"PC1 ({variance[0]:.1%})", f"PC2 ({variance[1]:.1%})")
+    fig.update_layout(
+        margin=dict(l=64, r=20, t=68, b=110),
+        legend=dict(orientation="h", x=.5, xanchor="center", y=-.25,
+                    yanchor="top", font=dict(size=10), entrywidth=72,
+                    entrywidthmode="pixels"),
+        hovermode="closest",
+    )
+    fig.update_xaxes(tickangle=0, nticks=5, tickformat=".2f", title_standoff=12,
+                     zeroline=True, zerolinecolor="#CFD8E3")
+    fig.update_yaxes(tickangle=0, nticks=5, tickformat=".2f", title_standoff=12,
+                     zeroline=True, zerolinecolor="#CFD8E3")
+    return fig

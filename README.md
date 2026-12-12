@@ -96,6 +96,8 @@ See [prediction data](reference/tables/predictions_best_prompt.csv), [prompt res
 
 The audio files are downloaded on demand. The class list, metadata preview and recorded predictions are available in [reference/tables/](reference/tables/). Audio attribution and the manually mapped AudioSet metadata are described in [data/README.md](data/README.md).
 
+The dataset view includes a two-component PCA of the normalized CLAP audio embeddings for all 2,000 recordings. Centered SVD is fitted without class labels; family colors are added only for visualization. The [projection coordinates](reference/tables/esc50_audio_pca.csv) and [variance and provenance report](reference/validation/audio_pca.json) allow instant display without model inference. Regenerate the projection using `python scripts/build_audio_pca.py`. The full embedding archive is retained in the PCA workflow artifact.
+
 ## Methodology
 
 1. Download ESC-50 and validate its metadata and audio inventory.
@@ -195,7 +197,7 @@ python -m streamlit run streamlit_app.py
 | View | Content |
 |---|---|
 | Overview | Key metrics, prompt performance and Top-k accuracy |
-| Dataset | Sound-family and fold distributions, audio player, waveform and spectrogram |
+| Dataset | Sound-family distribution, PCA of 2,000 CLAP audio embeddings, audio player, waveform and spectrogram |
 | Live Classification | Inference workspace for new WAV uploads or microphone clips; custom candidate classes, predefined/custom prompts and sensitivity analysis |
 | Classification | Top-10 predictions, audio signal analysis and correct/incorrect filters |
 | Prompts | Prompt accuracy and gain over the baseline |

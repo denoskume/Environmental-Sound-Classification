@@ -52,6 +52,14 @@ with sync_playwright() as p:
         no_errors(page, view)
         page.screenshot(path=str(OUT / f"{view}.png"))
         verify_pairs(page, view, capture=True)
+        if view == "dataset":
+            chart = page.locator(".st-key-esc_pair_distribution .js-plotly-plot").nth(1)
+            chart.wait_for(timeout=60000)
+            assert chart.evaluate("el => el.data.length") == 5
+            assert chart.evaluate("el => el.data.reduce((n, t) => n + t.x.length, 0)") == 2000
+            assert chart.evaluate("el => el.layout.xaxis.title.text").startswith("PC1 (")
+            assert chart.evaluate("el => el.layout.yaxis.title.text").startswith("PC2 (")
+            print("PASS: dataset PCA with 2,000 real coordinates")
     # Reproduce navigation from the bottom of a long section.
     page.goto(f"{URL}/?view=analytics")
     page.get_by_role("heading", name="Analytics", exact=True).wait_for(timeout=60000)
