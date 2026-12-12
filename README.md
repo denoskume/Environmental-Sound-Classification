@@ -8,11 +8,9 @@ Environmental sound classification using pretrained contrastive audio-text embed
 
 **Keywords:** Environmental sound classification · CLAP · Audio embeddings · Cosine similarity · Zero-shot learning · Prompt engineering · AudioSet · ESC-50
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml) [![PyTorch](https://img.shields.io/badge/PyTorch-CLAP-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) <a href="https://environmental-sound-classification-esc.streamlit.app/"><img src="https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&amp;logoColor=white" alt="Open Streamlit application"></a>
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml) [![PyTorch](https://img.shields.io/badge/PyTorch-CLAP-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](https://environmental-sound-classification-esc.streamlit.app/)
 
 </div>
-
-**Live application:** <https://environmental-sound-classification-esc.streamlit.app/>
 
 <br>
 
@@ -39,9 +37,7 @@ The demonstration video is being prepared. Explore the application features in [
 
 ## Streamlit Application
 
-**Application:** <https://environmental-sound-classification-esc.streamlit.app/>
-
-The Streamlit application presents figures, tables, audio analysis and interactive classification through seven views:
+The Streamlit application presents figures, tables and audio-level results through seven views:
 
 | View | What to explore |
 |---|---|
@@ -53,11 +49,9 @@ The Streamlit application presents figures, tables, audio analysis and interacti
 | [Analytics](https://environmental-sound-classification-esc.streamlit.app/?view=analytics) | Precision–recall, F1, error pairs, rank distribution, coverage, confusion matrix and AudioSet correlations |
 | [Benchmark](https://environmental-sound-classification-esc.streamlit.app/?view=benchmark) | Execution timings, time breakdown and prediction agreement |
 
-Recorded views load the saved evaluation tables. Live Classification runs CLAP on demand on new audio only, with up to 20 WAV recordings per execution, up to 10 seconds each. It supports the 50 ESC-50 labels or 2–50 custom classes, the ten predefined templates and up to five custom templates. It compares all candidate-class similarities and Top-1/Top-2 margins across prompts without treating agreement as accuracy. Microphone input records a clip before inference; continuous streaming is not implemented. The first run downloads the verified model checkpoint. Server memory and execution limits apply; the full ESC-50 benchmark remains available through the command-line pipeline.
+Live Classification supports new WAV uploads and microphone recordings, predefined or custom candidate classes, and prompt sensitivity analysis. The recorded views present the ESC-50 evaluation; the full benchmark is available through the command-line pipeline.
 
-**Open the live Streamlit application:** <https://environmental-sound-classification-esc.streamlit.app/>
-
-See [Usage](#usage) to launch the application locally.
+**[Open the live Streamlit application](https://environmental-sound-classification-esc.streamlit.app/)**
 
 ## Overview
 
@@ -115,7 +109,7 @@ The five sound families include animals, natural soundscapes, human non-speech s
 
 The audio files are downloaded on demand. The class list, metadata preview and recorded predictions are available in [reference/tables/](reference/tables/). Audio attribution and the manually mapped AudioSet metadata are described in [data/README.md](data/README.md).
 
-The dataset view includes a two-component PCA of the normalized CLAP audio embeddings for all 2,000 recordings. Centered SVD is fitted without class labels; family colors are added only for visualization. The [projection coordinates](reference/tables/esc50_audio_pca.csv) and [variance and provenance report](reference/validation/audio_pca.json) allow instant display without model inference. Regenerate the projection using `python scripts/build_audio_pca.py`. The full embedding archive is retained in the PCA workflow artifact.
+The dataset view includes a two-component PCA of the normalized CLAP embeddings for all 2,000 recordings, fitted without class labels. See the [projection coordinates](reference/tables/esc50_audio_pca.csv) and [provenance report](reference/validation/audio_pca.json). Regenerate with `python scripts/build_audio_pca.py`.
 
 ## Methodology
 
@@ -126,13 +120,29 @@ The dataset view includes a two-component PCA of the normalized CLAP audio embed
 5. Rank the ten most similar classes and evaluate each prompt strategy.
 6. Analyse Top-k performance, class-wise accuracy and AudioSet correlations.
 
-![Classification pipeline](outputs/figures/clap_complete_zero_shot_pipeline.png)
+<div align="center">
+  <img src="outputs/figures/clap_complete_zero_shot_pipeline.png" alt="CLAP zero-shot audio classification pipeline" width="740">
+</div>
 
 The optional cached mode reuses audio embeddings across the ten prompts. The mathematical operations used for classification are unchanged.
 
 [Detailed methodology](docs/methodology.md)
 
 ## Results
+
+### Overall Classification Performance
+
+Results of the best-performing prompt on the 2,000 ESC-50 recordings.
+
+| Metric | Accuracy |
+|---|---:|
+| Top-1 | 91.15% |
+| Top-2 | 95.80% |
+| Top-3 | 97.45% |
+| Top-5 | 99.00% |
+| Top-10 | 99.55% |
+
+The model correctly classifies 1,823 recordings at rank one.
 
 ### Prompt Strategy Evaluation
 
@@ -149,29 +159,27 @@ The optional cached mode reuses audio embeddings across the ten prompts. The mat
 | Class Only (Baseline) | `{}` | 83.05% |
 | Environmental Sound | `an environmental sound of {}` | 81.85% |
 
-![Prompt strategy performance](outputs/figures/prompt_performance.svg)
-
 The best prompt improves Top-1 accuracy by **8.10 percentage points** over the class-only baseline.
 
-### Top-k and Class-Level Performance
+[Detailed prompt results](reference/tables/prompt_accuracy_results.csv).
 
-| Metric | Accuracy |
+### Class-Level Performance
+
+Nineteen classes achieve 100% Top-1 accuracy. The three most difficult classes are:
+
+| Class | Top-1 accuracy |
 |---|---:|
-| Top-1 | 91.15% |
-| Top-2 | 95.80% |
-| Top-3 | 97.45% |
-| Top-5 | 99.00% |
-| Top-10 | 99.55% |
+| Insects | 12.50% |
+| Footsteps | 57.50% |
+| Wind | 57.50% |
 
-![Top-k accuracy](outputs/figures/topk_accuracy_line.png)
+<div align="center">
+  <img src="outputs/figures/topk_accuracy_line.png" alt="Top-k classification accuracy across ESC-50" width="740">
+</div>
 
-The best prompt correctly classifies 1,823 of the 2,000 clips. Nineteen classes achieve 100% accuracy. Insects (12.50%), footsteps (57.50%) and wind (57.50%) are the most difficult classes.
+Explore class-level accuracy, sound-family performance, ranked predictions and classification errors in the Streamlit dashboard.
 
-![Accuracy by sound family](outputs/figures/family_accuracy.svg)
-
-![Most frequent classification errors](outputs/figures/error_pairs.svg)
-
-The five sound families each contain 400 clips. Domestic sounds achieve 94.00% accuracy, while animal sounds achieve 86.25%. The most frequent confusion is insects classified as cow (17 clips), followed by footsteps classified as door wood knock (13 clips).
+[Class-wise results](reference/tables/classwise_accuracy.csv) · [Prediction data](reference/tables/predictions_best_prompt.csv).
 
 ### AudioSet Correlation Analysis
 
@@ -182,11 +190,7 @@ The five sound families each contain 400 clips. Domestic sounds achieve 94.00% a
 
 Neither association is statistically significant at the 5% level. The analysis uses manually mapped AudioSet categories.
 
-| Annotation quality | Dataset coverage |
-|---|---|
-| ![AudioSet quality](outputs/figures/all50_esc50_accuracy_vs_audioset_quality.png) | ![AudioSet coverage](outputs/figures/all50_esc50_accuracy_vs_audioset_coverage.png) |
-
-See [prediction data](reference/tables/predictions_best_prompt.csv), [prompt results](reference/tables/prompt_accuracy_results.csv), [class-wise results](reference/tables/classwise_accuracy.csv) and [correlation results](reference/tables/audioset_all50_correlation_summary.csv).
+[Detailed correlation results](reference/tables/audioset_all50_correlation_summary.csv).
 
 ## Project Structure
 
