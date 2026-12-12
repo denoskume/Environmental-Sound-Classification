@@ -144,6 +144,10 @@ Results of the best-performing prompt on the 2,000 ESC-50 recordings.
 
 The model correctly classifies 1,823 recordings at rank one.
 
+<div align="center">
+  <img src="outputs/figures/topk_accuracy_line.png" alt="Top-k classification accuracy across ESC-50" width="740">
+</div>
+
 ### Prompt Strategy Evaluation
 
 | Strategy | Template | Top-1 accuracy |
@@ -172,10 +176,6 @@ Nineteen classes achieve 100% Top-1 accuracy. The three most difficult classes a
 | Insects | 12.50% |
 | Footsteps | 57.50% |
 | Wind | 57.50% |
-
-<div align="center">
-  <img src="outputs/figures/topk_accuracy_line.png" alt="Top-k classification accuracy across ESC-50" width="740">
-</div>
 
 Explore class-level accuracy, sound-family performance, ranked predictions and classification errors in the Streamlit dashboard.
 
