@@ -23,4 +23,6 @@ def test_live_sensitivity(prompts, classes):
     assert list(bar.data[0].x) == pytest.approx([.015]*prompts)
     assert winners["Prompt ID"].is_unique
     assert len(set(matrix.data[0].y)) == min(classes, 10)
+    assert len(set(matrix.layout.yaxis.ticktext)) == min(classes, 10)
+    assert len([label for label in matrix.layout.xaxis.ticktext if label]) <= 5
     assert matrix.data[0].z[0][0] == pytest.approx(.4)

@@ -233,7 +233,11 @@ def live_sensitivity(selected: pd.DataFrame, names: dict) -> tuple[go.Figure, go
     heat = selected.pivot(index="predicted_class", columns="strategy", values="similarity")
     heat = heat.reindex(index=ordered, columns=list(names))
     full_labels = [str(label).replace("_", " ") for label in heat.index]
-    short_labels = [label if len(label) <= 16 else label[:15]+"…" for label in full_labels]
+    short_labels = [label if len(label) <= 16 else label[:10]+"…"+label[-5:] for label in full_labels]
+    # Distinguish labels with identical shortened forms without hiding their full names.
+    if len(set(short_labels)) != len(short_labels):
+        short_labels = [f"{i+1:02d} · {label[:11]}…" if len(label)>11 else f"{i+1:02d} · {label}"
+                        for i, label in enumerate(full_labels)]
     ids = list(codes.values())
     rows = list(range(len(full_labels)))
     limit = max(.01, float(selected.similarity.abs().max()))
@@ -249,7 +253,7 @@ def live_sensitivity(selected: pd.DataFrame, names: dict) -> tuple[go.Figure, go
     matrix.update_layout(margin=dict(l=108, r=60, t=68, b=70))
     matrix.update_xaxes(tickangle=0, tickfont=dict(size=10), title_standoff=14,
                         showgrid=False, tickmode="array", tickvals=ids,
-                        ticktext=[code if len(ids)<=8 or i%2==0 else "" for i, code in enumerate(ids)])
+                        ticktext=[code if len(ids)<=5 or i % ((len(ids)+4)//5)==0 else "" for i, code in enumerate(ids)])
     matrix.update_yaxes(tickmode="array", tickvals=rows, ticktext=short_labels,
                         tickangle=0, tickfont=dict(size=10), autorange="reversed",
                         showgrid=False)
