@@ -1,0 +1,35 @@
+{
+  "checkpoint": "630k-audioset-best.pt",
+  "checkpoint_sha256": "8053c9775516af2f4902e1e8281e356cc1bf7a85e8b761908170767b77c3f037",
+  "device": "cpu",
+  "versions": {
+    "laion-clap": "1.1.7",
+    "torch": "2.7.1+cpu",
+    "torchaudio": "2.7.1+cpu",
+    "torchvision": "0.22.1+cpu",
+    "transformers": "4.51.3",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "librosa": "0.10.1"
+  },
+  "samples": 2000,
+  "embedding_dimension": 512,
+  "families": {
+    "Animals": 400,
+    "Domestic sounds": 400,
+    "Exterior & urban": 400,
+    "Human non-speech": 400,
+    "Natural soundscapes": 400
+  },
+  "explained_variance_ratio": [
+    0.07505281872213737,
+    0.06079484436992832
+  ],
+  "encoding_seconds": 192.04035233699997,
+  "seed": 0,
+  "method": "centered full SVD",
+  "metadata_sha256": "ca660da60191a97de289983a05821c9382d852a38a2ba8428980816b68cf6246",
+  "embedding_archive_sha256": "3c679314f79cef7af24c9aa1128f002ec943c61311d5f734e7970c5ecc917afb",
+  "projection_sha256": "ee1a5995b9ff7532d1f0749a929b56c8caaa87c88f8129bc317fdd5afee29925"
+}
