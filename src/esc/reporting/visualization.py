@@ -1,4 +1,11 @@
-"""Export evaluation tables and figures."""
+"""Evaluation tables and static figures.
+
+Need: communicate prompt performance, class errors and correlations with reproducible figures.
+Approach: use Matplotlib with a noninteractive backend and retain full-precision values in exported CSV tables.
+Workflow: format the prompt and class summaries, draw Top-k and correlation figures, and present published classifier results separately.
+"""
+from pathlib import Path
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -7,7 +14,8 @@ from esc.classification.embeddings import clean_class_name
 from esc.classification.prompts import STRATEGY_DISPLAY_NAMES
 
 
-def prompt_report(results_df, TABLE_DIR, FIG_DIR):
+def prompt_report(results_df: pd.DataFrame, TABLE_DIR: Path, FIG_DIR: Path) -> None:
+    """Export the ten prompt accuracies and a formatted comparison figure."""
     prompt_table_df = results_df.copy()
     prompt_table_df["Prompt Strategy"] = prompt_table_df["strategy"].map(STRATEGY_DISPLAY_NAMES).fillna(prompt_table_df["strategy"])
     prompt_table_df["Top-1 Accuracy (%)"] = (prompt_table_df["top1_accuracy"] * 100).round(2)
@@ -60,9 +68,11 @@ def prompt_report(results_df, TABLE_DIR, FIG_DIR):
 
 
 
-def classwise_report(classwise_df, TABLE_DIR, FIG_DIR):
-    lowest_df = classwise_df.head(10).copy()
-    highest_df = classwise_df.tail(10).sort_values("accuracy_percent", ascending=False).copy()
+def classwise_report(classwise_df: pd.DataFrame, TABLE_DIR: Path, FIG_DIR: Path) -> None:
+    """Export the ten lowest and highest class recalls. Break equal-score ties alphabetically."""
+    # Resolve equal-score ties consistently across pandas versions.
+    lowest_df = classwise_df.sort_values(["accuracy_percent", "true_class"]).head(10).copy()
+    highest_df = classwise_df.sort_values(["accuracy_percent", "true_class"], ascending=[False, True]).head(10).copy()
 
     lowest_display = pd.DataFrame({
         "Class": lowest_df["true_class"].apply(clean_class_name).str.title(),
@@ -119,7 +129,8 @@ def classwise_report(classwise_df, TABLE_DIR, FIG_DIR):
 
 
 
-def topk_report(topk_df, FIG_DIR):
+def topk_report(topk_df: pd.DataFrame, FIG_DIR: Path) -> None:
+    """Render the Top-k accuracy table and cumulative accuracy curve."""
     # Table figure
     fig, ax = plt.subplots(figsize=(6.5, 3.2))
     ax.axis("off")
@@ -166,7 +177,8 @@ def topk_report(topk_df, FIG_DIR):
 
 
 
-def audioset_report(merged, summary, figure_dir):
+def audioset_report(merged: pd.DataFrame, summary: pd.DataFrame, figure_dir: Path) -> None:
+    """Render the quality and log-coverage scatter plots with Pearson coefficients."""
     for i, (x, label, slug) in enumerate([
         ("AudioSet Quality (%)", "AudioSet Quality (%)", "quality"),
         ("log10_AudioSet_Videos", "log10(AudioSet Videos)", "coverage"),
@@ -180,7 +192,8 @@ def audioset_report(merged, summary, figure_dir):
         plt.close(fig)
 
 
-def published_report(best_accuracy, FIG_DIR):
+def published_report(best_accuracy: float, FIG_DIR: Path) -> None:
+    """Present published ESC-50 results alongside the measured zero-shot accuracy; protocols differ."""
     clap_accuracy = best_accuracy * 100
 
     published_results = pd.DataFrame([

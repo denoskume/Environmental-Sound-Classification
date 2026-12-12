@@ -19,6 +19,24 @@ def test_report_rebuild(tmp_path):
         if "true_class" in actual.columns:
             actual = actual.sort_values("true_class").reset_index(drop=True)
             expected = expected.sort_values("true_class").reset_index(drop=True)
+        if name == "classwise_lowest_highest_accuracy":
+            # The boundary can contain tied scores. Validate every selected
+            # class against the full table and compare the ranked score profiles.
+            all_classes = pd.read_csv(REFERENCE_DIR / "classwise_accuracy.csv")
+            lookup = dict(zip(all_classes.true_class.str.replace("_", " ").str.title(),
+                              all_classes.accuracy_percent))
+            for group, ascending in [("Lowest-performing", True), ("Highest-performing", False)]:
+                subset = actual[actual.Group.eq(group)]
+                historical = expected[expected.Group.eq(group)]
+                assert len(subset) == 10 and subset.Class.is_unique
+                assert subset.Class.tolist() == subset.sort_values(
+                    ["Accuracy (%)", "Class"], ascending=[ascending, True]).Class.tolist()
+                assert all(abs(lookup[label] - value) < 1e-10
+                           for label, value in zip(subset.Class, subset["Accuracy (%)"]))
+                pd.testing.assert_series_equal(subset["Accuracy (%)"].reset_index(drop=True),
+                                               historical["Accuracy (%)"].reset_index(drop=True),
+                                               check_exact=False, atol=1e-12, rtol=0)
+            continue
         pd.testing.assert_frame_equal(actual, expected, check_exact=False, atol=1e-12, rtol=0)
     assert len(list((output / "figures").glob("*.png"))) == 7
 

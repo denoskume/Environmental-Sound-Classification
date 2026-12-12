@@ -1,4 +1,12 @@
-"""Verify the stored scientific results without rerunning CLAP."""
+"""Scientific regression checks for ranked audio predictions.
+
+Need: confirm that implementation changes preserve sample inventories, ranking integrity and reference metrics.
+Approach: check class labels, score bounds and margins; compare metrics and prediction ranks against stored evidence at explicit numerical tolerances.
+Workflow: validate the reference tables, compare inference runs, audit all ten prediction files and report differences without changing the evidence.
+"""
+from pathlib import Path
+from collections.abc import Iterable
+
 import numpy as np
 import pandas as pd
 from esc.config import REFERENCE_DIR, AUDIOSET_METADATA
@@ -7,8 +15,26 @@ from esc.evaluation.metrics import classwise_accuracy, topk_accuracy
 from esc.evaluation.correlation import correlate
 
 
-def validate_predictions(predictions, canonical_classes):
-    """Check all ranks, labels, cosine scores and margins for a full ESC-50 run."""
+def validate_predictions(predictions: pd.DataFrame, canonical_classes: Iterable[str]) -> float:
+    """Validate a complete ranked ESC-50 prediction table.
+
+    Parameters
+    ----------
+    predictions : DataFrame
+        2,000 labeled clips with ten ranked classes and similarity scores.
+    canonical_classes : iterable of str
+        The 50 valid class identifiers.
+
+    Returns
+    -------
+    float
+        Top-1 accuracy as a fraction.
+
+    Raises
+    ------
+    ValueError
+        If labels, sample counts, scores, ranks or margins are inconsistent.
+    """
     p = predictions
     classes = set(canonical_classes)
     ranks = [f"top{i}_class" for i in range(1, 11)]
@@ -31,7 +57,8 @@ def validate_predictions(predictions, canonical_classes):
     return float(p.correct.mean())
 
 
-def verify(directory=REFERENCE_DIR):
+def verify(directory: Path = REFERENCE_DIR) -> dict:
+    """Recalculate and check the recorded evaluation metrics against their saved tables."""
     load = lambda name: pd.read_csv(directory / f"{name}.csv")
     pred = load("predictions_best_prompt")
     results = load("prompt_accuracy_results")
@@ -61,8 +88,24 @@ def verify(directory=REFERENCE_DIR):
     return {"samples": len(pred), "correct": int(pred.correct.sum()), "strategies": len(results), "classes": len(cls), "top1": pred.correct.mean()}
 
 
-def compare_run(directory, reference=REFERENCE_DIR, score_atol=1e-6):
-    """Compare a fresh inference run against the recorded experiment."""
+def compare_run(directory: Path, reference: Path = REFERENCE_DIR, score_atol: float = 1e-6) -> dict:
+    """Compare a fresh inference run against the recorded experiment.
+
+    Parameters
+    ----------
+    directory : Path
+        Run directory or its table directory.
+    reference : Path, optional
+        Directory containing the reference prediction tables.
+    score_atol : float, optional
+        Absolute tolerance for cosine scores.
+
+    Returns
+    -------
+    dict
+        Prompt-accuracy deltas, Top-1 and Top-10 label agreement, and
+        maximum absolute score difference with the tolerance result.
+    """
     directory = directory / "tables" if (directory / "tables").is_dir() else directory
     expected = pd.read_csv(reference / "prompt_accuracy_results.csv").set_index("strategy")
     actual = pd.read_csv(directory / "prompt_accuracy_results.csv").set_index("strategy")
@@ -103,8 +146,8 @@ def compare_run(directory, reference=REFERENCE_DIR, score_atol=1e-6):
     }
 
 
-def audit_full_run(directory, reference=REFERENCE_DIR):
-    """Audit the ten complete prediction files and their reported accuracies."""
+def audit_full_run(directory: Path, reference: Path = REFERENCE_DIR) -> dict:
+    """Audit the ten complete prediction files and their reported accuracies against the reference metrics."""
     root = directory / "tables" if (directory / "tables").is_dir() else directory
     canonical = pd.read_csv(reference / "esc50_class_list.csv")["class"]
     baseline = pd.read_csv(reference / "predictions_best_prompt.csv").set_index("filename")

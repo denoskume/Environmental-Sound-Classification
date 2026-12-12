@@ -1,4 +1,12 @@
-"""Build tables and figures from measured or recorded predictions."""
+"""Scientific result export and figure generation.
+
+Need: each execution must produce inspectable evidence without overwriting reference tables.
+Approach: compute metrics once from ranked predictions and pass them to table and visualization exporters.
+Workflow: create output directories, calculate class and Top-k metrics, correlate metadata, export diagnostic tables and figures.
+"""
+from pathlib import Path
+import pandas as pd
+
 from esc.config import AUDIOSET_METADATA
 from esc.reporting.charts import export_charts
 from esc.evaluation.metrics import classwise_accuracy, topk_accuracy, summary
@@ -8,7 +16,8 @@ from esc.evaluation.diagnostics import (annotate, grouped_accuracy, error_pairs,
 from esc.reporting.visualization import prompt_report, classwise_report, topk_report, audioset_report, published_report
 
 
-def export_reports(results, predictions, output_dir):
+def export_reports(results: pd.DataFrame, predictions: pd.DataFrame, output_dir: Path) -> None:
+    """Persist all evaluation tables and static figures for one run in the supplied directory."""
     tables, figures = output_dir / "tables", output_dir / "figures"
     tables.mkdir(parents=True, exist_ok=True)
     figures.mkdir(parents=True, exist_ok=True)
