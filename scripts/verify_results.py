@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 from esc.evaluation.verification import verify, compare_run
 
-if __name__ == "__main__":
+def main() -> None:
+    """Verify reference tables or report numerical differences for a run."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path)
     args = parser.parse_args()
@@ -14,3 +15,7 @@ if __name__ == "__main__":
                          and result["top10_rankings_match"] == result["samples"]
                          and result["similarities_within_tolerance"]):
         raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

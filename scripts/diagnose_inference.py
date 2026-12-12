@@ -9,7 +9,8 @@ from esc.evaluation.verification import compare_run
 from esc.evaluation.metrics import topk_accuracy
 
 
-def diagnose(run, destination):
+def diagnose(run: Path, destination: Path) -> None:
+    """Export changed ranks, score differences and run provenance without altering either input."""
     destination.mkdir(parents=True, exist_ok=True)
     report = compare_run(run)
     a = pd.read_csv(run / "tables/predictions_audio_recording.csv").set_index("filename")

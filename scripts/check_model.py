@@ -10,7 +10,8 @@ from esc.classification.inference import evaluate_template
 from esc.evaluation.benchmark import benchmark
 from esc.models.clap import load_model, resolve_checkpoint, provenance, file_sha256
 
-def main():
+def main() -> None:
+    """Exercise CLAP and verify cache equivalence on a fixed set of recordings."""
     directory = Path("model-check")
     directory.mkdir(exist_ok=True)
     reference = pd.read_csv(REFERENCE_DIR / "predictions_best_prompt.csv")

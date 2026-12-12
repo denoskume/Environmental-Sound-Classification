@@ -8,17 +8,20 @@ URL = "http://127.0.0.1:8501"
 PAGES = ("overview", "dataset", "classification", "prompts", "analytics", "benchmark")
 
 
-def no_errors(page, view):
+def no_errors(page, view: str) -> None:
+    """Check that Streamlit has rendered no exception for the selected view."""
     errors = page.locator('[data-testid="stException"]')
     assert errors.count() == 0, (view, errors.all_inner_texts())
 
 
-def pair_bounds(pair):
+def pair_bounds(pair) -> list[dict]:
+    """Read the actual browser coordinates and heights of both chart cards."""
     return pair.locator('[data-testid="stColumn"]').evaluate_all(
         "els => els.map(e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}})")
 
 
-def verify_pairs(page, view, desktop=True, capture=False):
+def verify_pairs(page, view: str, desktop: bool = True, capture: bool = False) -> None:
+    """Verify equal desktop card heights and vertical mobile stacking."""
     pairs = page.locator('[class*="st-key-esc_pair_"]')
     for i in range(pairs.count()):
         pair = pairs.nth(i)

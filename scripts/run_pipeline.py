@@ -4,7 +4,8 @@ from pathlib import Path
 from esc.pipeline import run
 
 
-def main():
+def main() -> None:
+    """Parse execution options and start the independent Python pipeline."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--recorded", action="store_true", help="Rebuild reports without model inference")
     parser.add_argument("--cached", action="store_true", help="Reuse audio embeddings within this run")
