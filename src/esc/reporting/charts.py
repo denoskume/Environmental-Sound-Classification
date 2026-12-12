@@ -1,7 +1,16 @@
-"""Consistent, publication-ready figures from evaluated results."""
+"""Scientific figures from evaluated audio predictions.
+
+Need: show prompt gains, class performance, ranking accuracy and uncertainty with readable plots.
+Approach: use Matplotlib and a consistent color convention; keep numerical calculations in evaluation modules.
+Workflow: render prompt accuracy, cumulative Top-k, class recall, confusion matrix, similarity margins and AudioSet scatter plots. Save each figure independently.
+"""
+from pathlib import Path
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter
 import numpy as np
 import pandas as pd
@@ -15,7 +24,8 @@ GRAY = "#64748b"
 RED = "#b45309"
 
 
-def setup(ax, title, xlabel="", ylabel=""):
+def setup(ax: Axes, title: str, xlabel: str = "", ylabel: str = "") -> None:
+    """Apply common title, axis and grid styling to a Matplotlib plot."""
     ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
     ax.title.set_fontweight("bold")
     ax.title.set_color(NAVY)
@@ -24,12 +34,34 @@ def setup(ax, title, xlabel="", ylabel=""):
     ax.set_axisbelow(True)
 
 
-def save(fig, path):
+def save(fig: Figure, path: Path) -> None:
+    """Save a static figure at the configured resolution and release its resources."""
     fig.savefig(path, dpi=180, facecolor="white", bbox_inches="tight")
     plt.close(fig)
 
 
-def export_charts(results, predictions, cls, topk, merged, corr, directory):
+def export_charts(results: pd.DataFrame, predictions: pd.DataFrame,
+                  cls: pd.DataFrame, topk: pd.DataFrame, merged: pd.DataFrame,
+                  corr: pd.DataFrame, directory: Path) -> None:
+    """Render the six scientific evaluation plots.
+
+    Parameters
+    ----------
+    results : DataFrame
+        Prompt benchmark and accuracy values.
+    predictions : DataFrame
+        Ranked clip-level predictions.
+    cls : DataFrame
+        Per-class accuracy.
+    topk : DataFrame
+        Cumulative recognition metrics.
+    merged : DataFrame
+        Class metrics joined with AudioSet metadata.
+    corr : DataFrame
+        Correlation coefficients and p-values.
+    directory : Path
+        Output folder for the rendered PNG files.
+    """
     directory.mkdir(parents=True, exist_ok=True)
     with plt.rc_context({"font.size": 10, "axes.labelcolor": NAVY,
                          "xtick.color": NAVY, "ytick.color": NAVY}):

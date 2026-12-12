@@ -1,4 +1,4 @@
-"""Shared, responsive Plotly figures; source values remain unchanged."""
+"""Shared Plotly figures and responsive chart conventions for the ESC dashboard."""
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -10,7 +10,8 @@ BLUE, ORANGE, TEAL, GRAY = "#005FCC", "#C2410C", "#167C80", "#64748B"
 PAIR_HEIGHT = 460
 
 
-def style(fig, title, x="", y="", height=PAIR_HEIGHT):
+def style(fig, title, x="", y="", height=PAIR_HEIGHT) -> go.Figure:
+    """Apply consistent titles, axes, margins and chart height."""
     fig.update_layout(
         title=dict(text=title, x=.5, xanchor="center", font=dict(size=17, color="#172B40")),
         height=height, autosize=True, paper_bgcolor="white", plot_bgcolor="white",
@@ -23,12 +24,14 @@ def style(fig, title, x="", y="", height=PAIR_HEIGHT):
     return fig
 
 
-def show(fig, key):
+def show(fig, key) -> None:
+    """Render the figure at the available container width."""
     st.plotly_chart(fig, width="stretch", theme=None, key=key,
                     config={"displayModeBar": False, "responsive": True})
 
 
-def prompts(results):
+def prompts(results) -> go.Figure:
+    """Plot ranked prompt accuracy and distinguish the baseline and best strategy."""
     d = results.sort_values("top1_accuracy")
     labels = d.strategy.map(STRATEGY_DISPLAY_NAMES)
     colors = [TEAL if s == results.iloc[0].strategy else
@@ -41,7 +44,8 @@ def prompts(results):
     return style(fig, "Prompt strategy performance", "Top-1 accuracy")
 
 
-def topk(data):
+def topk(data) -> go.Figure:
+    """Plot cumulative recognition accuracy at each rank."""
     fig = go.Figure(go.Scatter(x=list(range(1, len(data)+1)), y=data["Accuracy (%)"],
                                mode="lines+markers", line=dict(color=TEAL, width=3),
                                marker=dict(size=8), hovertemplate="Top-%{x}: %{y:.2f}%<extra></extra>"))
@@ -50,7 +54,8 @@ def topk(data):
     return style(fig, "Top-k accuracy", "k", "Accuracy")
 
 
-def classes(data, title="Accuracy by sound class", height=PAIR_HEIGHT):
+def classes(data, title="Accuracy by sound class", height=PAIR_HEIGHT) -> go.Figure:
+    """Display class-level recall in a horizontal bar chart."""
     d = data.sort_values(["accuracy_percent", "true_class"])
     fig = go.Figure(go.Bar(x=d.accuracy_percent, y=d.true_class.map(fmt_label),
                            orientation="h", marker_color=[ORANGE if v < 80 else BLUE for v in d.accuracy_percent],
@@ -59,7 +64,8 @@ def classes(data, title="Accuracy by sound class", height=PAIR_HEIGHT):
     return style(fig, title, "Accuracy", height=height)
 
 
-def margins(predictions):
+def margins(predictions) -> go.Figure:
+    """Compare normalized margin distributions for correct and incorrect decisions."""
     fig = go.Figure()
     for flag, color, name in [(True, BLUE, "Correct"), (False, ORANGE, "Incorrect")]:
         fig.add_trace(go.Histogram(x=predictions.loc[predictions.correct.eq(flag), "margin"],
@@ -69,7 +75,8 @@ def margins(predictions):
     return style(fig, "Similarity margin by outcome", "Top-1 − Top-2 similarity", "Fraction within outcome")
 
 
-def confusion(predictions, errors_only=False):
+def confusion(predictions, errors_only=False) -> go.Figure:
+    """Render the class confusion matrix, optionally excluding correct predictions."""
     labels = sorted(predictions.true_class.unique())
     matrix = pd.crosstab(predictions.true_class, predictions.predicted_class).reindex(
         index=labels, columns=labels, fill_value=0)
@@ -84,7 +91,8 @@ def confusion(predictions, errors_only=False):
     return style(fig, "Confusion matrix — errors only" if errors_only else "Confusion matrix", "Predicted class", "True class", 870)
 
 
-def correlation(data, column, label, r):
+def correlation(data, column, label, r) -> go.Figure:
+    """Show one AudioSet variable against class-level accuracy."""
     fig = go.Figure(go.Scatter(x=data[column], y=data.accuracy_percent, mode="markers",
                                text=data.true_class.map(fmt_label),
                                marker=dict(color=BLUE, size=8, opacity=.75),
@@ -93,7 +101,8 @@ def correlation(data, column, label, r):
     return style(fig, f"{label} · Pearson r = {r:.3f}", label, "Accuracy")
 
 
-def ranked(row):
+def ranked(row) -> go.Figure:
+    """Display the ten cosine similarities of a selected recording."""
     labels = [fmt_label(row[f"top{k}_class"]) for k in range(1, 11)]
     scores = [float(row[f"top{k}_similarity"]) for k in range(1, 11)]
     fig = go.Figure(go.Bar(x=scores[::-1], y=labels[::-1], orientation="h",
@@ -102,7 +111,8 @@ def ranked(row):
     return style(fig, "Top-10 predictions", "Cosine similarity")
 
 
-def runtime(results):
+def runtime(results) -> go.Figure:
+    """Plot measured per-prompt runtimes in minutes."""
     d = results.sort_values("total_runtime_seconds")
     fig = go.Figure(go.Bar(x=d.total_runtime_seconds / 60,
                            y=d.strategy.map(STRATEGY_DISPLAY_NAMES), orientation="h",
@@ -110,7 +120,8 @@ def runtime(results):
     return style(fig, "Recorded runtime by prompt", "Minutes")
 
 
-def group_bars(data, key, title):
+def group_bars(data, key, title) -> go.Figure:
+    """Plot grouped accuracy with sample counts available on hover."""
     fig = go.Figure(go.Bar(x=data.accuracy * 100, y=data[key].astype(str),
         orientation="h", marker_color=BLUE, text=[f"{v:.2%}" for v in data.accuracy],
         textposition="outside", customdata=data[["correct", "samples"]].to_numpy(),
@@ -119,14 +130,16 @@ def group_bars(data, key, title):
     return style(fig, title, "Accuracy")
 
 
-def counts(data, key, title):
+def counts(data, key, title) -> go.Figure:
+    """Display the number of recordings per metadata group."""
     fig = go.Figure(go.Bar(x=data[key].astype(str), y=data.samples,
                            marker_color=BLUE, text=data.samples, textposition="outside"))
     fig.update_yaxes(range=[0, max(data.samples) * 1.18])
     return style(fig, title, "", "Audio clips")
 
 
-def ranks(data):
+def ranks(data) -> go.Figure:
+    """Show true-class retrieval ranks among incorrect Top-1 decisions."""
     d = data.iloc[1:]
     fig = go.Figure(go.Bar(x=d["rank"], y=d.clips, marker_color=[BLUE]*9+[ORANGE],
                            customdata=d.percent, text=d.clips, textposition="outside",
@@ -136,7 +149,8 @@ def ranks(data):
     return style(fig, "True-class rank among Top-1 errors", "Rank", "Audio clips")
 
 
-def errors(data):
+def errors(data) -> go.Figure:
+    """Display the most frequent true-to-predicted error pairs."""
     d = data.head(12).iloc[::-1]
     labels = d.true_class.map(fmt_label) + " → " + d.predicted_class.map(fmt_label)
     fig = go.Figure(go.Bar(x=d.clips, y=labels, orientation="h",
@@ -145,7 +159,8 @@ def errors(data):
     return style(fig, "Most frequent classification errors", "Audio clips", height=520)
 
 
-def pr_metrics(data):
+def pr_metrics(data) -> go.Figure:
+    """Compare precision, recall and F1 for the lowest-F1 classes."""
     d = data.sort_values("f1").head(12).iloc[::-1]
     fig = go.Figure()
     for col, color in [("precision", BLUE), ("recall", ORANGE), ("f1", TEAL)]:
@@ -156,7 +171,8 @@ def pr_metrics(data):
     return style(fig, "Precision, recall and F1 — lowest F1 classes", "Score", height=520)
 
 
-def selective(data):
+def selective(data) -> go.Figure:
+    """Plot observed accuracy against retained coverage at margin thresholds."""
     fig = go.Figure(go.Scatter(x=data.coverage * 100, y=data.accuracy * 100,
                                mode="lines", line=dict(color=TEAL, width=3),
                                customdata=data.threshold,
@@ -166,7 +182,8 @@ def selective(data):
     return style(fig, "Accuracy vs retained coverage", "Coverage", "Accuracy")
 
 
-def gains(results):
+def gains(results) -> go.Figure:
+    """Show each prompt's accuracy difference from the class-only baseline."""
     baseline = results.loc[results.strategy.eq("class_only"), "top1_accuracy"].iloc[0]
     d = results.sort_values("top1_accuracy")
     delta = (d.top1_accuracy - baseline) * 100
@@ -177,7 +194,8 @@ def gains(results):
     return style(fig, "Gain relative to class-only prompt", "Percentage points")
 
 
-def timing_breakdown(timing):
+def timing_breakdown(timing) -> go.Figure:
+    """Separate measured audio encoding time from remaining benchmark time."""
     audio = timing["audio_encoding_seconds"]
     rest = timing["benchmark_seconds"] - audio
     fig = go.Figure(go.Bar(x=["Audio encoding", "Text encoding & matching / overhead"],
@@ -187,7 +205,8 @@ def timing_breakdown(timing):
     return style(fig, "Cached benchmark — time breakdown", "", "Seconds")
 
 
-def precision_recall(data):
+def precision_recall(data) -> go.Figure:
+    """Plot precision and recall for every class, with F1 encoded by color."""
     fig = go.Figure(go.Scatter(x=data.precision * 100, y=data.recall * 100,
                                text=data["class"].map(fmt_label), customdata=data.f1 * 100,
                                mode="markers", marker=dict(color=data.f1 * 100, colorscale="Viridis",

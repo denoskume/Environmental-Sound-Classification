@@ -1,4 +1,17 @@
-"""Load CLAP and record the precise checkpoint used for each new run."""
+"""Pretrained CLAP model loading and provenance.
+
+Need: every inference run must identify its model checkpoint and software environment.
+Approach: verify the published non-fusion checkpoint by SHA-256, permit explicit local checkpoints and select CPU or CUDA at runtime.
+Workflow: resolve the checkpoint, initialize CLAP, load weights, switch to evaluation mode and collect version and digest metadata.
+"""
+from __future__ import annotations
+
+from typing import BinaryIO, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import torch
+    from laion_clap import CLAP_Module
+
 from hashlib import sha256
 from pathlib import Path
 from importlib.metadata import version
@@ -8,19 +21,22 @@ CHECKPOINT_REPO = "lukewys/laion_clap"
 CHECKPOINT_SHA256 = "8053c9775516af2f4902e1e8281e356cc1bf7a85e8b761908170767b77c3f037"
 
 
-def file_sha256(path):
+def file_sha256(path: Path) -> str:
+    """Return the SHA-256 digest of a file without loading all its bytes into memory."""
     with open(path, "rb") as stream:
         return sha256_file(stream)
 
 
-def sha256_file(stream):
+def sha256_file(stream: BinaryIO) -> str:
+    """Hash a binary stream in one-megabyte blocks."""
     digest = sha256()
     for block in iter(lambda: stream.read(1024 * 1024), b""):
         digest.update(block)
     return digest.hexdigest()
 
 
-def resolve_checkpoint(checkpoint=None):
+def resolve_checkpoint(checkpoint: Path | None = None) -> Path:
+    """Locate a supplied checkpoint or download and verify the published default."""
     if checkpoint is None:
         from huggingface_hub import hf_hub_download
 
@@ -31,7 +47,21 @@ def resolve_checkpoint(checkpoint=None):
     return Path(checkpoint).resolve(strict=True)
 
 
-def load_model(checkpoint=None):
+def load_model(checkpoint: Path | None = None) -> tuple[CLAP_Module, torch.device]:
+    """Initialize the pretrained CLAP model for inference.
+
+    Parameters
+    ----------
+    checkpoint : Path, optional
+        Local weight file; use the verified default if omitted.
+
+    Returns
+    -------
+    model : CLAP_Module
+        Model with fusion disabled and evaluation mode enabled.
+    device : torch.device
+        CUDA when available, otherwise CPU.
+    """
     import laion_clap
     import torch
 
@@ -44,7 +74,8 @@ def load_model(checkpoint=None):
     return model, device
 
 
-def provenance(checkpoint, device):
+def provenance(checkpoint: Path, device: torch.device) -> dict:
+    """Record the checkpoint filename, SHA-256 digest, execution device and dependency versions."""
     return {
         "checkpoint": Path(checkpoint).name,
         "checkpoint_sha256": file_sha256(checkpoint),

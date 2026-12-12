@@ -14,7 +14,8 @@ MAX_BYTES = 4 * 1024 * 1024
 
 
 @st.cache_data(show_spinner=False, max_entries=12, ttl=3600)
-def load_clip(filename):
+def load_clip(filename: str) -> bytes:
+    """Read a selected WAV locally or retrieve it from ESC-50 with a bounded response size."""
     if Path(filename).name != filename or not filename.endswith(".wav"):
         raise ValueError("Invalid audio filename")
     path = ROOT / "data/raw/ESC-50-master/audio" / filename
@@ -31,7 +32,8 @@ def load_clip(filename):
     return payload
 
 
-def render_clip(filename, key):
+def render_clip(filename: str, key: str) -> None:
+    """Render the requested recording, waveform envelope and power spectrogram for review."""
     if not st.checkbox("Listen and inspect signal", key=key):
         return
     try:

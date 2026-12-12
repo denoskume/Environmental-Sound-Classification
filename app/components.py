@@ -13,6 +13,7 @@ RUN_REVIEW = ROOT / "reference" / "validation" / "cached_run.json"
 
 @st.cache_data(show_spinner=False)
 def read_tables():
+    """Load the recorded evaluation tables without model inference."""
     names = {
         "prompts": "prompt_accuracy_results",
         "predictions": "predictions_best_prompt",
@@ -26,10 +27,12 @@ def read_tables():
 
 
 def read_review():
+    """Read the measured cached-run comparison metadata."""
     return json.loads(RUN_REVIEW.read_text(encoding="utf-8"))
 
 
 def cards(items):
+    """Render a compact set of key metrics with consistent styling."""
     body = "".join(
         '<div class="esc-kpi"><div class="esc-kpi-label">' + escape(str(label))
         + '</div><div class="esc-kpi-value">' + escape(str(value))
@@ -40,23 +43,28 @@ def cards(items):
 
 
 def page_title(title):
+    """Display the current dashboard heading."""
     st.title(title)
 
 
 def table(df, *, height=340, key=None):
+    """Render a scrollable scientific table."""
     st.dataframe(df, hide_index=True, width="stretch", height=height, key=key)
 
 
 def download_table(df, name, key):
+    """Offer the displayed measurements as CSV."""
     st.download_button("Download CSV", df.to_csv(index=False).encode("utf-8"),
                        file_name=name, mime="text/csv", key=key)
 
 
 def fmt_label(value):
+    """Convert a sound identifier to a readable class name."""
     return str(value).replace("_", " ").title()
 
 
 def audio_sample(filename, key):
+    """Render audio playback and signal review with dataset attribution."""
     from app.audio import render_clip
     render_clip(filename, key)
     st.caption("Audio source: [ESC-50](https://github.com/karoldvl/ESC-50) · "
