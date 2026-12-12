@@ -56,7 +56,7 @@ with sync_playwright() as p:
             chart = page.locator(".st-key-esc_pair_distribution .js-plotly-plot").nth(1)
             chart.wait_for(timeout=60000)
             assert chart.evaluate("el => el.data.length") == 5
-            assert chart.evaluate("el => el.data.reduce((n, t) => n + t.x.length, 0)") == 2000
+            assert chart.evaluate("el => el._fullData.reduce((n, t) => n + (t._length || t.x.length), 0)") == 2000
             assert chart.evaluate("el => el.layout.xaxis.title.text").startswith("PC1 (")
             assert chart.evaluate("el => el.layout.yaxis.title.text").startswith("PC2 (")
             print("PASS: dataset PCA with 2,000 real coordinates")
@@ -126,4 +126,10 @@ with sync_playwright() as p:
     bounds = page.locator('[data-testid="stMainBlockContainer"]').bounding_box()
     assert bounds["x"] < 35 and bounds["width"] >= 350, bounds
     page.screenshot(path=str(OUT / "overview-mobile.png"))
+    page.goto(f"{URL}/?view=dataset")
+    pca = page.locator(".st-key-esc_pair_distribution .js-plotly-plot").nth(1)
+    pca.wait_for(timeout=60000)
+    page.wait_for_timeout(800)
+    verify_pairs(page, "dataset mobile", desktop=False)
+    pca.screenshot(path=str(OUT / "dataset-pca-mobile.png"))
     browser.close()
