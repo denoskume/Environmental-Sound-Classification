@@ -52,6 +52,25 @@ with sync_playwright() as p:
         no_errors(page, view)
         page.screenshot(path=str(OUT / f"{view}.png"))
         verify_pairs(page, view, capture=True)
+    # Reproduce navigation from the bottom of a long section.
+    page.goto(f"{URL}/?view=analytics")
+    page.get_by_role("heading", name="Analytics", exact=True).wait_for(timeout=60000)
+    page.locator('[data-testid="stPlotlyChart"]').nth(5).wait_for(timeout=60000)
+    for target in ("Overview", "Dataset", "Classification", "Prompts", "Benchmark", "Live Classification", "Analytics"):
+        main = page.get_by_test_id("stMain")
+        if main.evaluate("el => el.scrollHeight - el.clientHeight") > 100:
+            main.evaluate("el => el.scrollTop = el.scrollHeight")
+            page.wait_for_function("document.querySelector('[data-testid=stMain]').scrollTop > 100")
+        page.get_by_test_id("stSidebar").get_by_role("button", name=target, exact=True).click()
+        page.get_by_role("heading", name=target, exact=True).wait_for(timeout=60000)
+        page.wait_for_function("document.querySelector('[data-testid=stMain]').scrollTop <= 2")
+        page.wait_for_timeout(500)
+        assert main.evaluate("el => el.scrollTop") <= 2, target
+        print(f"PASS: navigation resets scroll for {target}")
+    main = page.get_by_test_id("stMain")
+    main.evaluate("el => el.scrollTop = 500")
+    page.get_by_test_id("stSidebar").get_by_role("button", name="Analytics", exact=True).click()
+    page.wait_for_function("document.querySelector('[data-testid=stMain]').scrollTop <= 2")
     page.goto(f"{URL}/?view=live%20classification")
     page.get_by_role("heading", name="Live Classification", exact=True).wait_for(timeout=60000)
     page.get_by_role("button", name="Run classification", exact=True).wait_for(timeout=60000)

@@ -21,3 +21,17 @@ def test_navigation():
     app.sidebar.button(key="esc_nav_classification").click().run()
     assert not app.exception
     assert app.title[0].value == "Classification"
+
+
+def test_navigation_revision():
+    app = AppTest.from_file(ENTRYPOINT, default_timeout=30).run()
+    initial = app.session_state["esc_scroll_revision"]
+    app.run()
+    assert app.session_state["esc_scroll_revision"] == initial
+    app.sidebar.button(key="esc_nav_analytics").click().run()
+    assert app.session_state["esc_scroll_revision"] == initial + 1
+    assert app.title[0].value == "Analytics"
+    app.sidebar.button(key="esc_nav_analytics").click().run()
+    assert app.session_state["esc_scroll_revision"] == initial + 2
+    app.run()
+    assert app.session_state["esc_scroll_revision"] == initial + 2

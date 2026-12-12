@@ -1,6 +1,7 @@
 """Environmental Sound Classification — interactive evaluation dashboard."""
 import streamlit as st
 from app.components import ROOT, read_tables
+from app.navigation import scroll_to_top
 from app.views import overview, dataset, classification, prompts, analytics, benchmark, live_classification
 
 st.set_page_config(page_title="Environmental Sound Classification", page_icon=":material/audio_file:",
@@ -18,10 +19,15 @@ PAGES = {
 }
 slugs = {page.lower(): page for page in PAGES}
 selected = slugs.get(st.query_params.get("view", "overview"), "Overview")
+if st.session_state.get("esc_current_page") != selected:
+    st.session_state["esc_current_page"] = selected
+    st.session_state["esc_scroll_revision"] = st.session_state.get("esc_scroll_revision", 0) + 1
 
 
 def navigate(page: str) -> None:
-    """Update the active page through the dashboard query parameter."""
+    """Select a page and request a fresh viewport, even if it is already active."""
+    st.session_state["esc_current_page"] = page
+    st.session_state["esc_scroll_revision"] = st.session_state.get("esc_scroll_revision", 0) + 1
     st.query_params["view"] = page.lower()
 
 
@@ -38,3 +44,4 @@ with st.sidebar:
 
 with st.container(key="esc_shell", gap="medium"):
     PAGES[selected][0].render(read_tables())
+    scroll_to_top(st.session_state["esc_scroll_revision"])

@@ -38,3 +38,6 @@
 /* Keep the desktop sidebar width without overriding the mobile drawer. */
 @media(min-width:769px){[data-testid="stSidebar"]:not([aria-expanded="false"]){width:232px!important;min-width:232px!important;max-width:232px!important}}
 
+
+/* The main viewport is reset only by the navigation revision. */
+[data-testid="stMain"]{scroll-behavior:auto}
