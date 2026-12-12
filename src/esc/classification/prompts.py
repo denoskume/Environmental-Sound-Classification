@@ -1,4 +1,4 @@
-"""The ten prompt strategies evaluated in the notebook."""
+"""Text templates and display names for the ten prompt strategies."""
 PROMPT_TEMPLATES = {
     "class_only": "{}",
     "a_class": "a {}",

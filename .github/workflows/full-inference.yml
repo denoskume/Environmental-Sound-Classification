@@ -1,10 +1,5 @@
 name: ESC full cached inference
 on:
-  push:
-    branches:
-      - refactor/esc-pipeline
-    paths:
-      - '.github/workflows/full-inference.yml'
   workflow_dispatch:
 jobs:
   full-inference:
@@ -23,6 +18,10 @@ jobs:
       - run: python -m pip check
       - run: python -m pip install -e . --no-deps
       - run: python scripts/run_pipeline.py --cached --output-dir full-inference
+      - name: Audit the complete prediction files
+        run: |
+          set -o pipefail
+          python scripts/check_inference_run.py --run full-inference | tee full-inference/audit.json
       - name: Compare with recorded predictions
         run: |
           set -o pipefail

@@ -23,3 +23,5 @@ The report review workflow downloads the full-run artifact and exports the affec
 The report review identified a swap between engine and clock_alarm at ranks 9 and 10 for 1-81001-A-30.wav. All ten Top-k accuracy values are unchanged. Forty-seven similarity cells exceed 1e-6. The cached benchmark took 239.810911085 s including 206.199792288 s for audio embeddings in the recorded CPU environment. This is not a controlled speed comparison against the uncached benchmark. See reference/validation/cached_run.json for the measured summary.
 
 For a complete saved inference run, `python scripts/check_inference_run.py --run PATH_TO_RUN` checks all ten prediction files, class inventories, cosine scores, ranks, margins, reported accuracy and reference Top-k metrics. The strict comparison remains separate and retains its 1e-6 tolerance.
+
+The full cached inference workflow can be run manually from GitHub Actions. It audits all 20,000 prediction records before running the strict numerical comparison.
