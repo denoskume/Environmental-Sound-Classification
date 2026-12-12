@@ -5,10 +5,10 @@ from threading import Lock
 from time import perf_counter
 
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 
 from app import charts
+from app.audio import render_payload
 from app.components import cards, download_table, page_title, table
 from esc.classification.live import (
     classify_audio, validate_audio, parse_classes, parse_templates, MAX_CLIPS,
@@ -47,6 +47,18 @@ def render(t: dict) -> None:
             except (ValueError, OSError, EOFError) as error:
                 st.error(str(error))
                 clips = []
+    preview_index = 0
+    if clips:
+        st.subheader("Audio preview")
+        if st.session_state.get("live_preview_clip", 0) not in range(len(clips)):
+            st.session_state["live_preview_clip"] = 0
+        if len(clips) > 1:
+            preview_index = st.selectbox("Review recording", list(range(len(clips))),
+                                         format_func=lambda i: clips[i][0], key="live_preview_clip")
+        try:
+            render_payload(clips[preview_index][1], "live_audio_preview", playback=source != "Microphone")
+        except (ValueError, OSError, EOFError):
+            st.caption("Signal preview requires at least 1,024 samples. Classification is still available for valid recordings.")
     with st.container(border=True, key="esc_panel_live_configuration"):
         st.subheader("Experiment configuration")
         left, right = st.columns(2)
@@ -110,10 +122,10 @@ def render(t: dict) -> None:
     result = st.session_state.get("live_result")
     if result is None:
         return
-    render_results(result, names)
+    render_results(result, names, preview_index)
 
 
-def render_results(result: pd.DataFrame, names: dict) -> None:
+def render_results(result: pd.DataFrame, names: dict, clip_id: int) -> None:
     """Compare prompt-dependent labels, margins and similarities for newly recorded audio."""
     st.subheader("Inference results")
     audio = st.session_state["live_audio"]
@@ -123,35 +135,23 @@ def render_results(result: pd.DataFrame, names: dict) -> None:
            ("Candidate classes", result.predicted_class.nunique(), "Compared labels"),
            ("Prompts", result.strategy.nunique(), "Selected templates"),
            ("Elapsed time", f'{st.session_state["live_elapsed"]:.2f} s', "Including model preparation")])
-    clip_id = st.selectbox("Review recording", sorted(result.clip_id.unique()),
-                           format_func=lambda i: audio[int(i)][0], key="live_review_clip")
-    st.audio(audio[int(clip_id)][1], format="audio/wav")
     selected = result[result.clip_id.eq(clip_id)].copy()
-    winners = top[top.clip_id.eq(clip_id)].copy()
-    second = selected[selected["rank"].eq(2)].set_index("strategy").similarity
-    winners["Margin"] = winners.similarity - winners.strategy.map(second)
+    matrix, margin, winners = charts.live_sensitivity(selected, names)
     counts = winners.predicted_class.value_counts()
     agreement = int(counts.max())
     st.caption(f"Top-label agreement: {agreement}/{len(winners)} prompts select the same leading class. Agreement is not accuracy.")
-    heat = selected.pivot(index="strategy", columns="predicted_class", values="similarity")
-    heat = heat.reindex(list(names)).rename(index=names)
-    # Keep a readable chart even for the full ESC-50 candidate vocabulary.
-    ordered = selected.groupby("predicted_class").similarity.max().sort_values(ascending=False).index
-    heat = heat.loc[:, ordered[:15]]
-    matrix = go.Figure(go.Heatmap(z=heat.to_numpy(), x=heat.columns.tolist(), y=heat.index.tolist(),
-                                  colorscale="Viridis", colorbar=dict(title="Cosine"),
-                                  hovertemplate="%{y}<br>%{x}: %{z:.4f}<extra></extra>"))
-    margin = go.Figure(go.Bar(x=winners.Margin, y=winners.Strategy, orientation="h",
-                              marker_color=charts.TEAL, customdata=winners.predicted_class,
-                              hovertemplate="%{y}<br>%{customdata}<br>Margin: %{x:.4f}<extra></extra>"))
+    st.subheader("Prompt sensitivity")
+    table(winners[["Prompt ID", "Strategy", "predicted_class", "similarity", "Margin"]]
+          .rename(columns={"predicted_class": "Prediction", "similarity": "Cosine similarity"})
+          .round(6), height=min(420, 42 + 36*len(winners)), key="live_comparison")
     with st.container(key="esc_pair_live_sensitivity"):
         left, right = st.columns(2)
         with left:
-            charts.show(charts.style(matrix, "Prompt × class similarity", "Candidate class", "Prompt"), "live_heat")
+            charts.show(matrix, "live_heat")
         with right:
-            charts.show(charts.style(margin, "Top-1 / Top-2 margin", "Cosine score difference", "Prompt"), "live_margin")
-    st.caption("Heatmap displays at most 15 classes ranked by their maximum similarity across prompts. All class scores are exported. Similarity and margin are not calibrated confidence.")
-    table(winners[["Strategy", "predicted_class", "similarity", "Margin"]].rename(columns={"predicted_class": "Prediction", "similarity": "Cosine similarity"}).round(6), height=min(420, 40 + 36*len(winners)))
+            charts.show(margin, "live_margin")
+    st.caption("The heatmap shows the ten strongest candidate classes at most, using a symmetric cosine scale around zero. Prompt IDs match the comparison table. Full labels and scores are available on hover and in the CSV.")
+    st.caption("Similarity and margin are not calibrated confidence.")
     if len(audio) > 1:
         st.subheader("Batch predictions")
         table(top[["filename", "Strategy", "predicted_class", "similarity"]].round(6))

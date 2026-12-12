@@ -217,3 +217,57 @@ def precision_recall(data) -> go.Figure:
     fig.update_xaxes(range=[0, 105], ticksuffix="%")
     fig.update_yaxes(range=[0, 105], ticksuffix="%")
     return style(fig, "Precision vs recall — all 50 classes", "Precision", "Recall")
+
+
+def live_sensitivity(selected: pd.DataFrame, names: dict) -> tuple[go.Figure, go.Figure, pd.DataFrame]:
+    """Build aligned live comparison charts from measured class similarities.
+
+    Prompt identifiers keep both axes compact even with fifteen templates.
+    Full prompt names and class labels remain available in hover and the table.
+    The heatmap uses a symmetric cosine scale for positive and negative scores.
+    """
+    codes = {key: f"P{i:02d}" for i, key in enumerate(names, 1)}
+    # Keep class names readable without rotating tick labels.
+    ordered = selected.groupby("predicted_class").similarity.max().sort_values(
+        ascending=False, kind="stable").index[:10]
+    heat = selected.pivot(index="predicted_class", columns="strategy", values="similarity")
+    heat = heat.reindex(index=ordered, columns=list(names))
+    full_labels = [str(label).replace("_", " ") for label in heat.index]
+    short_labels = [label if len(label) <= 16 else label[:15]+"…" for label in full_labels]
+    ids = list(codes.values())
+    rows = list(range(len(full_labels)))
+    limit = max(.01, float(selected.similarity.abs().max()))
+    hover = [[f"{names[key]}<br>{label}" for key in names] for label in full_labels]
+    matrix = go.Figure(go.Heatmap(
+        z=heat.to_numpy(), x=ids, y=rows, customdata=hover,
+        colorscale=[[0, "#B45309"], [.5, "#F3F4F6"], [1, "#167C80"]],
+        zmin=-limit, zmax=limit, xgap=2, ygap=2,
+        colorbar=dict(title=dict(text="Cosine", side="top"), thickness=10, len=.82,
+                      x=1.02, tickfont=dict(size=10), tickformat=".2f", nticks=5),
+        hovertemplate="%{customdata}<br>Cosine: %{z:.4f}<extra></extra>"))
+    matrix = style(matrix, "Prompt × class similarity", "Prompt ID", "")
+    matrix.update_layout(margin=dict(l=108, r=60, t=68, b=70))
+    matrix.update_xaxes(tickangle=0, tickfont=dict(size=10), title_standoff=14,
+                        showgrid=False, tickmode="array", tickvals=ids,
+                        ticktext=[code if len(ids)<=8 or i%2==0 else "" for i, code in enumerate(ids)])
+    matrix.update_yaxes(tickmode="array", tickvals=rows, ticktext=short_labels,
+                        tickangle=0, tickfont=dict(size=10), autorange="reversed",
+                        showgrid=False)
+    winners = selected[selected["rank"].eq(1)].set_index("strategy").reindex(list(names)).reset_index()
+    second = selected[selected["rank"].eq(2)].set_index("strategy").similarity
+    winners["Margin"] = winners.similarity - winners.strategy.map(second)
+    winners["Prompt ID"] = winners.strategy.map(codes)
+    winners["Strategy"] = winners.strategy.map(names)
+    bar = go.Figure(go.Bar(
+        x=winners.Margin, y=winners["Prompt ID"], orientation="h", width=.52,
+        marker_color=TEAL, text=[f"{v:.3f}" for v in winners.Margin],
+        textposition="outside", textfont=dict(size=11), cliponaxis=False,
+        customdata=winners[["Strategy", "predicted_class"]].to_numpy(),
+        hovertemplate="%{customdata[0]}<br>%{customdata[1]}<br>Margin: %{x:.4f}<extra></extra>"))
+    bar = style(bar, "Top-1 / Top-2 margin", "Cosine score difference", "")
+    bar.update_layout(margin=dict(l=52, r=55, t=68, b=70))
+    bar.update_xaxes(range=[0, max(.01, float(winners.Margin.max()))*1.35],
+                     tickangle=0, nticks=5, tickformat=".3f", title_standoff=14)
+    bar.update_yaxes(categoryorder="array", categoryarray=ids, autorange="reversed",
+                     tickangle=0, showgrid=False, tickfont=dict(size=11))
+    return matrix, bar, winners

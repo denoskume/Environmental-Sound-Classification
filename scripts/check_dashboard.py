@@ -1,5 +1,8 @@
 """Check every view, the audio player, and responsive chart pairs."""
 from pathlib import Path
+from io import BytesIO
+import wave
+import numpy as np
 from playwright.sync_api import sync_playwright
 
 OUT = Path("dashboard-review")
@@ -53,6 +56,19 @@ with sync_playwright() as p:
     page.get_by_role("heading", name="Live Classification", exact=True).wait_for(timeout=60000)
     page.get_by_role("button", name="Run classification", exact=True).wait_for(timeout=60000)
     assert page.get_by_role("button", name="Run classification", exact=True).is_disabled()
+    # Upload a short synthetic test signal; no model is loaded for preview.
+    buffer = BytesIO()
+    with wave.open(buffer, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(16000)
+        wav.writeframes((10000*np.sin(2*np.pi*440*np.arange(16000)/16000)).astype("<i2").tobytes())
+    page.locator('input[type="file"]').set_input_files({"name":"preview.wav","mimeType":"audio/wav","buffer":buffer.getvalue()})
+    preview = page.locator(".st-key-esc_pair_live_audio_preview_signal")
+    preview.locator(".js-plotly-plot").nth(1).wait_for(timeout=60000)
+    page.wait_for_timeout(800)
+    verify_pairs(page, "live preview")
+    preview.screenshot(path=str(OUT / "live-audio-preview.png"))
     page.get_by_text("Microphone", exact=True).click()
     page.get_by_text("Record a sound (up to 10 seconds)", exact=True).wait_for(timeout=60000)
     page.get_by_text("Custom labels", exact=True).click()

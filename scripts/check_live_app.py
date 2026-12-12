@@ -27,6 +27,7 @@ def main() -> None:
         assert not app.exception, [item.value for item in app.exception]
         assert not app.error, [item.value for item in app.error]
         result = app.session_state["live_result"]
+        assert len(app.get('plotly_chart')) == 4
         assert len(result) == 9
         assert result.strategy.nunique() == 3
         assert set(result.predicted_class) == {"dog barking", "rain", "car engine"}
