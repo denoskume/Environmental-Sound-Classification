@@ -8,9 +8,11 @@ Environmental sound classification using pretrained contrastive audio-text embed
 
 **Keywords:** Environmental sound classification · CLAP · Audio embeddings · Cosine similarity · Zero-shot learning · Prompt engineering · AudioSet · ESC-50
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml) [![PyTorch](https://img.shields.io/badge/PyTorch-CLAP-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](https://environmental-sound-classification-esc.streamlit.app/)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml) [![PyTorch](https://img.shields.io/badge/PyTorch-CLAP-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) <a href="https://environmental-sound-classification-esc.streamlit.app/"><img src="https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&amp;logoColor=white" alt="Open Streamlit application"></a>
 
 </div>
+
+**Live application:** <https://environmental-sound-classification-esc.streamlit.app/>
 
 <br>
 
@@ -37,6 +39,8 @@ The demonstration video is being prepared. Explore the application features in [
 
 ## Streamlit Application
 
+**Application:** <https://environmental-sound-classification-esc.streamlit.app/>
+
 The Streamlit application presents figures, tables, audio analysis and interactive classification through seven views:
 
 | View | What to explore |
@@ -51,7 +55,7 @@ The Streamlit application presents figures, tables, audio analysis and interacti
 
 Recorded views load the saved evaluation tables. Live Classification runs CLAP on demand on new audio only, with up to 20 WAV recordings per execution, up to 10 seconds each. It supports the 50 ESC-50 labels or 2–50 custom classes, the ten predefined templates and up to five custom templates. It compares all candidate-class similarities and Top-1/Top-2 margins across prompts without treating agreement as accuracy. Microphone input records a clip before inference; continuous streaming is not implemented. The first run downloads the verified model checkpoint. Server memory and execution limits apply; the full ESC-50 benchmark remains available through the command-line pipeline.
 
-**[Open the live Streamlit application](https://environmental-sound-classification-esc.streamlit.app/)**
+**Open the live Streamlit application:** <https://environmental-sound-classification-esc.streamlit.app/>
 
 See [Usage](#usage) to launch the application locally.
 
