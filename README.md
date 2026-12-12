@@ -29,11 +29,13 @@ Environmental sound classification using pretrained contrastive audio-text embed
 
 Recorded results for the best of ten prompt strategies evaluated on ESC-50. The best prompt improves Top-1 accuracy by 8.10 percentage points over the class-only baseline of 83.05%. See [Results](#results) and [Limitations and Future Work](#limitations-and-future-work) for the evaluation scope.
 
-## Application Demo
+## Application Demo <a href="https://github.com/denoskume/Environmental-Sound-Classification/releases/download/demo-video/demo.mp4" title="Download MP4"><img align="right" src="docs/images/download-demo.svg" alt="Download MP4" width="16" height="16"></a>
 
-<!-- Add the project demo GIF and MP4 link here when the video is available. -->
-
-The demonstration video is being prepared. Explore the application features in [Streamlit Application](#streamlit-application).
+<div align="center">
+  <a href="outputs/video/demo.mp4">
+    <img src="outputs/video/demo.gif" alt="Animated preview of the Environmental Sound Classification application" width="900">
+  </a>
+</div>
 
 ## Streamlit Application
 
@@ -121,10 +123,10 @@ The dataset view includes a two-component PCA of the normalized CLAP embeddings 
 6. Analyse Top-k performance, class-wise accuracy and AudioSet correlations.
 
 <div align="center">
-  <img src="outputs/figures/clap_complete_zero_shot_pipeline.png" alt="CLAP zero-shot audio classification pipeline" width="740">
+  <img src="docs/images/classification-pipeline.svg" alt="ESC recorded evaluation and live CLAP inference workflows" width="740">
 </div>
 
-The optional cached mode reuses audio embeddings across the ten prompts. The mathematical operations used for classification are unchanged.
+The optional cached mode reuses audio embeddings across the ten prompts. The mathematical operations used for classification are unchanged. Recorded predictions can also regenerate reports without CLAP inference. Live Classification uses the same pretrained audio-text matching principle on new recordings, without reference labels or accuracy claims.
 
 [Detailed methodology](docs/methodology.md)
 
@@ -133,14 +135,6 @@ The optional cached mode reuses audio embeddings across the ten prompts. The mat
 ### Overall Classification Performance
 
 Results of the best-performing prompt on the 2,000 ESC-50 recordings.
-
-| Metric | Accuracy |
-|---|---:|
-| Top-1 | 91.15% |
-| Top-2 | 95.80% |
-| Top-3 | 97.45% |
-| Top-5 | 99.00% |
-| Top-10 | 99.55% |
 
 The model correctly classifies 1,823 recordings at rank one.
 
