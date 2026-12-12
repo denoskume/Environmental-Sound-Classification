@@ -67,7 +67,14 @@ def load_model(checkpoint: Path | None = None) -> tuple[CLAP_Module, torch.devic
 
     checkpoint = resolve_checkpoint(checkpoint)
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    model = laion_clap.CLAP_Module(enable_fusion=False)
+    try:
+        model = laion_clap.CLAP_Module(enable_fusion=False, device=str(device))
+    except RuntimeError as error:
+        # LAION-CLAP hides HTSAT construction errors behind a generic RuntimeError.
+        cause = error.__context__ or error.__cause__
+        if cause is not None and "Import Model for" in str(error):
+            raise RuntimeError(f"CLAP audio encoder initialization failed: {type(cause).__name__}: {cause}") from error
+        raise
     model.load_ckpt(ckpt=str(checkpoint))
     model = model.to(device)
     model.eval()

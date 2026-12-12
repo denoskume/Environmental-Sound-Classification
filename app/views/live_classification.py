@@ -1,4 +1,5 @@
 """Live classification: configure and execute CLAP on selected recordings."""
+import logging
 from hashlib import sha256
 from threading import Lock
 from time import perf_counter
@@ -78,6 +79,7 @@ def render(t: dict) -> None:
                 st.session_state["live_signature"] = signature
                 status.update(label="Classification complete", state="complete", expanded=False)
         except Exception as error:
+            logging.getLogger(__name__).exception("Live classification failed")
             st.error(f"Classification could not complete: {error}")
     result = st.session_state.get("live_result")
     if result is None:

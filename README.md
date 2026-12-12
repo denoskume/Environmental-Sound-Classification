@@ -151,6 +151,8 @@ The optional cached mode reuses audio embeddings across the ten prompts. The mat
 
 ## Installation
 
+Linux installs the CPU builds of PyTorch, torchaudio and torchvision by default, matching the Streamlit deployment and the automated inference checks. The audio encoder dependencies are pinned to the validated environment.
+
 Python 3.12 is the tested runtime.
 
 ```bash
