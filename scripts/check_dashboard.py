@@ -49,6 +49,11 @@ with sync_playwright() as p:
         no_errors(page, view)
         page.screenshot(path=str(OUT / f"{view}.png"))
         verify_pairs(page, view, capture=True)
+    page.goto(f"{URL}/?view=live%20classification")
+    page.get_by_role("heading", name="Live Classification", exact=True).wait_for(timeout=60000)
+    page.get_by_role("button", name="Run classification", exact=True).wait_for(timeout=60000)
+    no_errors(page, "live classification")
+    page.screenshot(path=str(OUT / "live-classification.png"))
     page.goto(f"{URL}/?view=dataset")
     # Click the visible label rather than the visually hidden checkbox input.
     page.get_by_text("Listen and inspect signal", exact=True).click(timeout=60000)

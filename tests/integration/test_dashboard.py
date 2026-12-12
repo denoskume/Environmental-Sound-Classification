@@ -1,10 +1,10 @@
-"""Exercise all six views using Streamlit's application test harness."""
+"""Exercise all seven views using Streamlit's application test harness."""
 from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
 ENTRYPOINT = Path(__file__).resolve().parents[2] / "streamlit_app.py"
-PAGES = ["overview", "dataset", "classification", "prompts", "analytics", "benchmark"]
+PAGES = ["overview", "dataset", "live classification", "classification", "prompts", "analytics", "benchmark"]
 
 
 @pytest.mark.parametrize("view", PAGES)
@@ -13,7 +13,7 @@ def test_dashboard_views(view):
     app.query_params["view"] = view
     app.run()
     assert not app.exception
-    assert len(app.sidebar.button) == 6
+    assert len(app.sidebar.button) == 7
 
 
 def test_navigation():

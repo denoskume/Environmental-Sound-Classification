@@ -1,7 +1,7 @@
 """Environmental Sound Classification — interactive evaluation dashboard."""
 import streamlit as st
 from app.components import ROOT, read_tables
-from app.views import overview, dataset, classification, prompts, analytics, benchmark
+from app.views import overview, dataset, classification, prompts, analytics, benchmark, live_classification
 
 st.set_page_config(page_title="Environmental Sound Classification", page_icon=":material/audio_file:",
                    layout="wide", initial_sidebar_state="auto")
@@ -10,6 +10,7 @@ st.html("<style>" + (ROOT / "app" / "dashboard.css").read_text(encoding="utf-8")
 PAGES = {
     "Overview": (overview, ":material/dashboard:"),
     "Dataset": (dataset, ":material/database:"),
+    "Live Classification": (live_classification, ":material/play_circle:"),
     "Classification": (classification, ":material/audio_file:"),
     "Prompts": (prompts, ":material/chat:"),
     "Analytics": (analytics, ":material/monitoring:"),
