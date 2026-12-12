@@ -1,10 +1,13 @@
+"""Prompts: comparison of text templates and measured gains over the baseline."""
+
 import streamlit as st
 from app import charts
 from app.components import cards, download_table, page_title, table
 from esc.classification.prompts import STRATEGY_DISPLAY_NAMES
 
 
-def render(t):
+def render(t: dict) -> None:
+    """Render the prompts view using recorded evaluation data."""
     page_title("Prompts")
     p = t["prompts"]
     best, worst = p.iloc[0], p.iloc[-1]

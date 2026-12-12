@@ -1,4 +1,4 @@
-"""Environmental Sound Classification — interactive analysis workspace."""
+"""Environmental Sound Classification — interactive evaluation dashboard."""
 import streamlit as st
 from app.components import ROOT, read_tables
 from app.views import overview, dataset, classification, prompts, analytics, benchmark
@@ -19,7 +19,8 @@ slugs = {page.lower(): page for page in PAGES}
 selected = slugs.get(st.query_params.get("view", "overview"), "Overview")
 
 
-def navigate(page):
+def navigate(page: str) -> None:
+    """Update the active page through the dashboard query parameter."""
     st.query_params["view"] = page.lower()
 
 

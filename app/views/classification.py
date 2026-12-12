@@ -1,10 +1,13 @@
+"""Classification: clip-level labels, cosine scores and ranked prediction review."""
+
 import pandas as pd
 import streamlit as st
 from app import charts
 from app.components import audio_sample, cards, fmt_label, page_title, table
 
 
-def render(t):
+def render(t: dict) -> None:
+    """Render the classification view using recorded evaluation data."""
     page_title("Classification")
     p = t["predictions"]
     with st.container(border=True, key="esc_panel_selection"):

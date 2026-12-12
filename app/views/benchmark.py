@@ -1,9 +1,12 @@
+"""Benchmark: execution timings and numerical agreement between evaluation runs."""
+
 import streamlit as st
 from app import charts
 from app.components import cards, page_title, read_review, table
 
 
-def render(t):
+def render(t: dict) -> None:
+    """Render the benchmark view using recorded evaluation data."""
     page_title("Benchmark")
     p = t["prompts"]
     review = read_review()

@@ -1,10 +1,13 @@
+"""Dataset: sound inventory, metadata and interactive signal inspection."""
+
 import streamlit as st
 from app import charts
 from esc.evaluation.diagnostics import annotate, grouped_accuracy
 from app.components import audio_sample, cards, fmt_label, page_title, table
 
 
-def render(t):
+def render(t: dict) -> None:
+    """Render the dataset view using recorded evaluation data."""
     page_title("Dataset")
     p = annotate(t["predictions"])
     counts = p.groupby("true_class").size().rename("samples").reset_index()

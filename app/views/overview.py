@@ -1,9 +1,12 @@
+"""Overview: global accuracy, prompt performance and ranked recognition."""
+
 import streamlit as st
 from app import charts
 from app.components import cards, page_title
 
 
-def render(t):
+def render(t: dict) -> None:
+    """Render the overview view using recorded evaluation data."""
     page_title("Overview")
     p, topk = t["prompts"], t["topk"]
     best = p.iloc[0].top1_accuracy

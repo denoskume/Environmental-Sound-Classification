@@ -1,3 +1,5 @@
+"""Analytics: class performance, confusion patterns and AudioSet correlations."""
+
 import streamlit as st
 from app import charts
 from esc.evaluation.diagnostics import (annotate, grouped_accuracy, error_pairs,
@@ -5,7 +7,8 @@ from esc.evaluation.diagnostics import (annotate, grouped_accuracy, error_pairs,
 from app.components import cards, download_table, page_title, table
 
 
-def render(t):
+def render(t: dict) -> None:
+    """Render the analytics view using recorded evaluation data."""
     page_title("Analytics")
     p, cls, a, corr = t["predictions"], t["classes"], t["audioset"], t["correlation"]
     p = annotate(p)
