@@ -1,20 +1,61 @@
-"""Rank audio classes for each prompt strategy."""
+"""Zero-shot classification using audio-text similarity.
+
+Need: assign an environmental sound label without training a task-specific classifier.
+Approach: compare normalized audio and text embeddings by cosine similarity, then retain the ten highest-scoring classes.
+Workflow: encode a prompt set, load or reuse each audio embedding, rank similarities and record predictions, scores, margins and timing.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import torch
+    from torch import Tensor
+    from laion_clap import CLAP_Module
+
 import time
 import pandas as pd
 from tqdm import tqdm
 from esc.classification.embeddings import get_text_embeddings, get_audio_embedding
 
 
-def evaluate_template(model, meta, classes, template, strategy_name, device, audio_dir, top_k=10, audio_cache=None):
-    """
-    Evaluate one prompt strategy on ESC-50.
+def evaluate_template(model: CLAP_Module, meta: pd.DataFrame, classes: list[str],
+                      template: str, strategy_name: str, device: torch.device,
+                      audio_dir: Path, top_k: int = 10,
+                      audio_cache: dict[str, Tensor] | None = None) -> dict:
+    """Evaluate one prompt strategy on the supplied audio inventory.
 
-    For each audio sample, this function stores:
-    - predicted Top-1 class
-    - correctness
-    - Top-1 and Top-2 similarity scores
-    - confidence margin
-    - Top-k ranked classes and similarity scores up to k=10
+    Parameters
+    ----------
+    model : CLAP_Module
+        Pretrained audio-text model.
+    meta : DataFrame
+        Ordered filenames and ground-truth categories.
+    classes : list of str
+        Labels aligned with the text embeddings.
+    template : str
+        Text prompt pattern for each label.
+    strategy_name : str
+        Identifier used in the benchmark.
+    device : torch.device
+        Device used for inference.
+    audio_dir : Path
+        Directory containing WAV files.
+    top_k : int, optional
+        Number of ranked classes; at least two are required for the margin.
+    audio_cache : dict, optional
+        Run-local normalized embeddings keyed by filename.
+
+    Returns
+    -------
+    dict
+        Strategy identifier, template, Top-1 accuracy, timing and per-clip
+        ranked predictions with cosine scores.
+
+    Notes
+    -----
+    The Top-1 minus Top-2 similarity margin is not a calibrated probability.
     """
 
     import torch
@@ -33,6 +74,7 @@ def evaluate_template(model, meta, classes, template, strategy_name, device, aud
 
         audio_embed = (get_audio_embedding(model, audio_path, device)
                        if audio_cache is None else audio_cache[row['filename']])
+        # Unit-length vectors turn the dot product into cosine similarity.
         similarity = (audio_embed @ text_embed.T).squeeze(0)
 
         top_values, top_indices = torch.topk(similarity, k=top_k)
@@ -40,6 +82,7 @@ def evaluate_template(model, meta, classes, template, strategy_name, device, aud
 
         pred_class = top_classes[0]
 
+        # Store ground truth separately from ranked predictions for later evaluation.
         record = {
             "filename": row["filename"],
             "true_class": true_class,

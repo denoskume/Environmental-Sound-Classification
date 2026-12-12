@@ -1,4 +1,9 @@
-"""Download ESC-50 on demand; never overwrite existing audio."""
+"""ESC-50 acquisition and archive extraction.
+
+Need: obtain the recordings without committing a large audio archive or overwriting local data.
+Approach: download to a temporary directory, check archive member paths and move the extracted dataset into place only after verifying metadata.
+Workflow: reuse a complete local directory, otherwise download, validate paths, extract and return the dataset root.
+"""
 from pathlib import Path
 import tempfile
 import urllib.request
@@ -8,12 +13,32 @@ from esc.config import ESC50_URL
 
 
 def download_dataset(directory: Path) -> Path:
+    """Locate or download the ESC-50 dataset.
+
+    Parameters
+    ----------
+    directory : Path
+        Parent directory for the extracted dataset.
+
+    Returns
+    -------
+    Path
+        Root containing the audio and metadata directories.
+
+    Raises
+    ------
+    FileExistsError
+        If an incomplete dataset already occupies the destination.
+    ValueError
+        If an archive member escapes the extraction root or metadata is missing.
+    """
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / "ESC-50-master"
     if (target / "meta/esc50.csv").is_file() and (target / "audio").is_dir():
         return target
     if target.exists():
         raise FileExistsError(f"Incomplete dataset: {target}")
+    # Do not expose a partially extracted dataset to the loader.
     with tempfile.TemporaryDirectory(dir=directory) as tmp:
         tmp = Path(tmp)
         archive = tmp / "ESC50.zip"
