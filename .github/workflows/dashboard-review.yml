@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'app/**'
+      - 'src/esc/classification/**'
       - 'streamlit_app.py'
       - '.streamlit/**'
       - 'scripts/check_dashboard.py'

@@ -16,7 +16,6 @@ if TYPE_CHECKING:
 
 import time
 import pandas as pd
-from tqdm import tqdm
 from esc.classification.embeddings import get_text_embeddings, get_audio_embedding
 
 
@@ -64,6 +63,8 @@ def evaluate_template(model: CLAP_Module, meta: pd.DataFrame, classes: list[str]
     -----
     The Top-1 minus Top-2 similarity margin is not a calibrated probability.
     """
+
+    from tqdm import tqdm
 
     if not 2 <= top_k <= len(classes):
         raise ValueError('top_k must be between 2 and the number of classes')
