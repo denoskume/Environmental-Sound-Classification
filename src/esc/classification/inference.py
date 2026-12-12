@@ -20,6 +20,13 @@ from tqdm import tqdm
 from esc.classification.embeddings import get_text_embeddings, get_audio_embedding
 
 
+def rank_embeddings(audio: Tensor, text: Tensor, top_k: int = 10) -> tuple[Tensor, Tensor]:
+    """Return descending cosine scores and their class indices for one audio embedding."""
+    import torch
+
+    return torch.topk((audio @ text.T).squeeze(0), k=top_k)
+
+
 def evaluate_template(model: CLAP_Module, meta: pd.DataFrame, classes: list[str],
                       template: str, strategy_name: str, device: torch.device,
                       audio_dir: Path, top_k: int = 10,
@@ -58,8 +65,6 @@ def evaluate_template(model: CLAP_Module, meta: pd.DataFrame, classes: list[str]
     The Top-1 minus Top-2 similarity margin is not a calibrated probability.
     """
 
-    import torch
-
     if not 2 <= top_k <= len(classes):
         raise ValueError('top_k must be between 2 and the number of classes')
     _, text_embed = get_text_embeddings(model, classes, template, device)
@@ -75,9 +80,7 @@ def evaluate_template(model: CLAP_Module, meta: pd.DataFrame, classes: list[str]
         audio_embed = (get_audio_embedding(model, audio_path, device)
                        if audio_cache is None else audio_cache[row['filename']])
         # Unit-length vectors turn the dot product into cosine similarity.
-        similarity = (audio_embed @ text_embed.T).squeeze(0)
-
-        top_values, top_indices = torch.topk(similarity, k=top_k)
+        top_values, top_indices = rank_embeddings(audio_embed, text_embed, top_k)
         top_classes = [classes[idx.item()] for idx in top_indices]
 
         pred_class = top_classes[0]

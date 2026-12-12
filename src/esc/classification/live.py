@@ -5,6 +5,9 @@ Approach: reuse the existing normalized embedding functions and cosine ranking.
 Workflow: validate WAV inputs, encode each clip once, compare selected prompts,
 and return ranked labels and measured inference times.
 """
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -17,6 +20,11 @@ from scipy.io import wavfile
 
 from esc.classification.embeddings import get_audio_embedding, get_text_embeddings
 from esc.classification.prompts import PROMPT_TEMPLATES
+from esc.classification.inference import rank_embeddings
+
+if TYPE_CHECKING:
+    import torch
+    from laion_clap import CLAP_Module
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_SECONDS = 30
@@ -38,7 +46,7 @@ def validate_audio(payload: bytes) -> float:
     return duration
 
 
-def classify_audio(model, device, clips: list[tuple[str, bytes]], classes: list[str],
+def classify_audio(model: CLAP_Module, device: torch.device, clips: list[tuple[str, bytes]], classes: list[str],
                    strategies: list[str], progress: Callable | None = None) -> pd.DataFrame:
     """Generate fresh Top-10 predictions for each clip and prompt.
 
@@ -58,8 +66,6 @@ def classify_audio(model, device, clips: list[tuple[str, bytes]], classes: list[
     DataFrame
         One row per clip, strategy and rank. Similarities are not probabilities.
     """
-    import torch
-
     if not 1 <= len(clips) <= MAX_CLIPS:
         raise ValueError("Select between 1 and 20 recordings.")
     if not strategies or len(set(strategies)) != len(strategies) or not set(strategies) <= PROMPT_TEMPLATES.keys():
@@ -82,8 +88,7 @@ def classify_audio(model, device, clips: list[tuple[str, bytes]], classes: list[
             encoding = perf_counter() - start
             for key in strategies:
                 start = perf_counter()
-                scores = (audio @ text[key].T).squeeze(0)
-                values, indices = torch.topk(scores, k=10)
+                values, indices = rank_embeddings(audio, text[key])
                 elapsed = perf_counter() - start
                 for rank, (value, label) in enumerate(zip(values.tolist(), indices.tolist()), 1):
                     rows.append({"clip_id": index, "filename": name, "strategy": key,

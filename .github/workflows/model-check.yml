@@ -30,4 +30,5 @@ jobs:
           path: |
             model-check/report.json
             model-check/predictions.csv
+            model-check/live_predictions.csv
           if-no-files-found: ignore

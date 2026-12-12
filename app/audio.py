@@ -38,10 +38,15 @@ def render_clip(filename: str, key: str) -> None:
         return
     try:
         payload = load_clip(filename)
-        rate, signal, f, t, db = signal_data(payload)
+        render_payload(payload, key)
     except (OSError, ValueError, EOFError) as exc:
         st.warning(f"Audio unavailable: {exc}")
         return
+
+
+def render_payload(payload: bytes, key: str) -> None:
+    """Display actual waveform and spectral density for a WAV payload."""
+    rate, signal, f, t, db = signal_data(payload)
     st.audio(payload, format="audio/wav")
     st.caption(f"{len(signal)/rate:.2f} s · {rate:,} Hz · "
                f"{len(signal):,} mono analysis samples")

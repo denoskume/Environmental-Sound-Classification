@@ -7,7 +7,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from app.audio import load_clip
+from app.audio import load_clip, render_payload
 from app.components import page_title, fmt_label, table, download_table
 from app import charts
 from esc.classification.live import classify_audio, validate_audio, MAX_CLIPS
@@ -33,8 +33,8 @@ def render(t: dict) -> None:
     files = []
     uploads = []
     if source == "ESC-50 dataset":
-        category = st.selectbox("Sound class", classes, format_func=fmt_label, key="live_class")
-        choices = predictions.loc[predictions.true_class.eq(category), "filename"].tolist()
+        category = st.selectbox("Sound class", ["All classes"] + classes, format_func=fmt_label, key="live_class")
+        choices = predictions.filename.tolist() if category == "All classes" else predictions.loc[predictions.true_class.eq(category), "filename"].tolist()
         files = st.multiselect("Audio recordings", choices, default=choices[:1],
                                max_selections=MAX_CLIPS, key="live_clips")
         labels = dict(zip(predictions.filename, predictions.true_class))
@@ -88,7 +88,7 @@ def render(t: dict) -> None:
     st.metric("Execution time (including model preparation)", f'{st.session_state["live_elapsed"]:.2f} s')
     clip_id = st.selectbox("Review recording", sorted(result.clip_id.unique()),
                            format_func=lambda i: st.session_state["live_audio"][int(i)][0], key="live_review_clip")
-    st.audio(st.session_state["live_audio"][int(clip_id)][1], format="audio/wav")
+    render_payload(st.session_state["live_audio"][int(clip_id)][1], "live_audio")
     selected = top[top.clip_id.eq(clip_id)]
     if "true_class" in selected:
         st.caption("Reference label: " + fmt_label(selected.true_class.iloc[0]))

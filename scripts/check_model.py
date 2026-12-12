@@ -7,6 +7,7 @@ import pandas as pd
 from esc.config import REFERENCE_DIR
 from esc.classification.prompts import PROMPT_TEMPLATES
 from esc.classification.inference import evaluate_template
+from esc.classification.live import classify_audio
 from esc.evaluation.benchmark import benchmark
 from esc.models.clap import load_model, resolve_checkpoint, provenance, file_sha256
 
@@ -54,6 +55,23 @@ def main() -> None:
         error = float(np.abs(a[score_columns].to_numpy() - b[score_columns].to_numpy()).max())
         ranks_match = bool(a[rank_columns].equals(b[rank_columns]))
         comparisons[strategy] = {"rankings_match": ranks_match, "max_score_delta": error}
+    # Exercise the exact function used by the interactive application.
+    live = classify_audio(model, device,
+                          [(name, (directory / name).read_bytes()) for name in samples.filename],
+                          classes, list(PROMPT_TEMPLATES))
+    assert len(live) == 500
+    live_matches = {}
+    for key in PROMPT_TEMPLATES:
+        selected = live[live.strategy.eq(key)]
+        expected_live = cached[key]
+        live_labels = selected.predicted_class.to_numpy().reshape(-1, 10)
+        live_scores = selected.similarity.to_numpy().reshape(-1, 10)
+        equal_labels = bool(np.array_equal(live_labels, expected_live[rank_columns].to_numpy()))
+        maximum_delta = float(np.abs(live_scores - expected_live[score_columns].to_numpy()).max())
+        assert equal_labels and maximum_delta <= 1e-6
+        live_matches[key] = {"rankings_match": equal_labels, "max_score_delta": maximum_delta}
+    live.to_csv(directory / "live_predictions.csv", index=False)
+    info["live_validation"] = {"predictions": len(live), "strategies": live_matches}
     info["cache_validation"] = {"uncached": uncached_timing, "cached": cached_timing,
                                 "comparisons": comparisons}
     (directory / "report.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
