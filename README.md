@@ -8,7 +8,7 @@ Environmental sound classification using pretrained contrastive audio-text embed
 
 **Keywords:** Environmental sound classification · CLAP · Audio embeddings · Cosine similarity · Zero-shot learning · Prompt engineering · AudioSet · ESC-50
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml) [![PyTorch](https://img.shields.io/badge/PyTorch-CLAP-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](#streamlit-application)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Regression tests](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/denoskume/Environmental-Sound-Classification/actions/workflows/tests.yml) [![PyTorch](https://img.shields.io/badge/PyTorch-CLAP-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![Streamlit](https://img.shields.io/badge/Streamlit-Application-FF4B4B?logo=streamlit&logoColor=white)](https://environmental-sound-classification-esc.streamlit.app/)
 
 </div>
 
@@ -41,15 +41,17 @@ The Streamlit application presents figures, tables, audio analysis and interacti
 
 | View | What to explore |
 |---|---|
-| Overview | Key metrics, prompt performance and Top-k accuracy |
-| Dataset | Sound-family distribution, PCA of 2,000 CLAP audio embeddings, audio player, waveform and spectrogram |
-| Live Classification | Inference workspace for new WAV uploads or microphone clips; custom candidate classes, predefined/custom prompts and sensitivity analysis |
-| Classification | Top-10 predictions, audio signal analysis and correct/incorrect filters |
-| Prompts | Prompt accuracy and gain over the baseline |
-| Analytics | Precision–recall, F1, error pairs, rank distribution, coverage, confusion matrix and AudioSet correlations |
-| Benchmark | Execution timings, time breakdown and prediction agreement |
+| [Overview](https://environmental-sound-classification-esc.streamlit.app/?view=overview) | Key metrics, prompt performance and Top-k accuracy |
+| [Dataset](https://environmental-sound-classification-esc.streamlit.app/?view=dataset) | Sound-family distribution, PCA of 2,000 CLAP audio embeddings, audio player, waveform and spectrogram |
+| [Live Classification](https://environmental-sound-classification-esc.streamlit.app/?view=live%20classification) | Inference workspace for new WAV uploads or microphone clips; custom candidate classes, predefined/custom prompts and sensitivity analysis |
+| [Classification](https://environmental-sound-classification-esc.streamlit.app/?view=classification) | Top-10 predictions, audio signal analysis and correct/incorrect filters |
+| [Prompts](https://environmental-sound-classification-esc.streamlit.app/?view=prompts) | Prompt accuracy and gain over the baseline |
+| [Analytics](https://environmental-sound-classification-esc.streamlit.app/?view=analytics) | Precision–recall, F1, error pairs, rank distribution, coverage, confusion matrix and AudioSet correlations |
+| [Benchmark](https://environmental-sound-classification-esc.streamlit.app/?view=benchmark) | Execution timings, time breakdown and prediction agreement |
 
 Recorded views load the saved evaluation tables. Live Classification runs CLAP on demand on new audio only, with up to 20 WAV recordings per execution, up to 10 seconds each. It supports the 50 ESC-50 labels or 2–50 custom classes, the ten predefined templates and up to five custom templates. It compares all candidate-class similarities and Top-1/Top-2 margins across prompts without treating agreement as accuracy. Microphone input records a clip before inference; continuous streaming is not implemented. The first run downloads the verified model checkpoint. Server memory and execution limits apply; the full ESC-50 benchmark remains available through the command-line pipeline.
+
+**[Open the live Streamlit application](https://environmental-sound-classification-esc.streamlit.app/)**
 
 See [Usage](#usage) to launch the application locally.
 
