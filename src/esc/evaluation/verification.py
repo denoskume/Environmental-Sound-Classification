@@ -7,10 +7,37 @@ from esc.evaluation.metrics import classwise_accuracy, topk_accuracy
 from esc.evaluation.correlation import correlate
 
 
+def validate_predictions(predictions, canonical_classes):
+    """Check all ranks, labels, cosine scores and margins for a full ESC-50 run."""
+    p = predictions
+    classes = set(canonical_classes)
+    ranks = [f"top{i}_class" for i in range(1, 11)]
+    scores = [f"top{i}_similarity" for i in range(1, 11)]
+    if len(p) != 2000 or not p.filename.is_unique or len(classes) != 50:
+        raise ValueError("Invalid sample or class count")
+    if set(p.true_class) != classes or not p.groupby("true_class").size().eq(40).all():
+        raise ValueError("Invalid ground-truth class inventory")
+    if not p[ranks].isin(classes).all().all() or not p[ranks].nunique(axis=1).eq(10).all():
+        raise ValueError("Invalid or repeated ranked class")
+    v = p[scores].to_numpy(dtype=float)
+    if not np.isfinite(v).all() or (np.abs(v) > 1 + 1e-6).any() or (np.diff(v, axis=1) > 0).any():
+        raise ValueError("Invalid ranked cosine scores")
+    if not p.predicted_class.eq(p.top1_class).all() or not p.correct.eq(p.true_class.eq(p.predicted_class)).all():
+        raise ValueError("Inconsistent predicted labels")
+    for a, b in [(p.top1_similarity, v[:, 0]), (p.top2_similarity, v[:, 1]),
+                 (p.margin, v[:, 0] - v[:, 1])]:
+        if not np.allclose(a, b, atol=1e-12, rtol=0):
+            raise ValueError("Inconsistent score or margin")
+    return float(p.correct.mean())
+
+
 def verify(directory=REFERENCE_DIR):
     load = lambda name: pd.read_csv(directory / f"{name}.csv")
     pred = load("predictions_best_prompt")
     results = load("prompt_accuracy_results")
+    canonical = load("esc50_class_list")["class"]
+    validate_predictions(pred, canonical)
+    assert np.isfinite(results.top1_accuracy).all() and results.top1_accuracy.between(0, 1).all()
     assert len(pred) == 2000 and pred.filename.is_unique
     assert pred.true_class.nunique() == 50
     assert pred.groupby("true_class").size().eq(40).all()
@@ -26,6 +53,7 @@ def verify(directory=REFERENCE_DIR):
     topk = topk_accuracy(pred)
     pd.testing.assert_frame_equal(cls.sort_values("true_class").reset_index(drop=True), load("classwise_accuracy").sort_values("true_class").reset_index(drop=True), check_exact=False, atol=1e-12, rtol=0)
     pd.testing.assert_frame_equal(topk, load("topk_accuracy"), check_exact=False, atol=1e-12, rtol=0)
+    assert len(topk) == 10 and topk.Accuracy.between(0, 1).all()
     assert topk.Accuracy.is_monotonic_increasing
     merged, corr = correlate(cls, AUDIOSET_METADATA)
     pd.testing.assert_frame_equal(corr, load("audioset_all50_correlation_summary"), check_exact=False, atol=1e-12, rtol=0)
@@ -73,3 +101,35 @@ def compare_run(directory, reference=REFERENCE_DIR, score_atol=1e-6):
         "similarities_within_tolerance": bool(np.isfinite(errors).all() and (errors <= score_atol).all()),
         "score_atol": score_atol,
     }
+
+
+def audit_full_run(directory, reference=REFERENCE_DIR):
+    """Audit the ten complete prediction files and their reported accuracies."""
+    root = directory / "tables" if (directory / "tables").is_dir() else directory
+    canonical = pd.read_csv(reference / "esc50_class_list.csv")["class"]
+    baseline = pd.read_csv(reference / "predictions_best_prompt.csv").set_index("filename")
+    expected = pd.read_csv(reference / "prompt_accuracy_results.csv").set_index("strategy")
+    results = pd.read_csv(root / "prompt_accuracy_results.csv").set_index("strategy")
+    if not results.index.is_unique or set(results.index) != set(PROMPT_TEMPLATES):
+        raise ValueError("Missing or repeated prompt strategy")
+    if dict(results.template) != PROMPT_TEMPLATES:
+        raise ValueError("Prompt templates differ")
+    verified = {}
+    for strategy in PROMPT_TEMPLATES:
+        p = pd.read_csv(root / f"predictions_{strategy}.csv")
+        accuracy = validate_predictions(p, canonical)
+        indexed = p.set_index("filename")
+        if set(indexed.index) != set(baseline.index) or not indexed.reindex(baseline.index).true_class.eq(baseline.true_class).all():
+            raise ValueError(f"{strategy}: sample inventory differs")
+        if not np.isclose(accuracy, results.at[strategy, "top1_accuracy"], atol=1e-12, rtol=0):
+            raise ValueError(f"{strategy}: reported accuracy is inconsistent")
+        if not np.isclose(accuracy, expected.at[strategy, "top1_accuracy"], atol=1e-12, rtol=0):
+            raise ValueError(f"{strategy}: reference accuracy differs")
+        verified[strategy] = accuracy
+    best_strategy = results.top1_accuracy.idxmax()
+    best = pd.read_csv(root / f"predictions_{best_strategy}.csv")
+    pd.testing.assert_frame_equal(best, pd.read_csv(root / "predictions_best_prompt.csv"))
+    pd.testing.assert_frame_equal(topk_accuracy(best), pd.read_csv(reference / "topk_accuracy.csv"),
+                                  check_exact=False, atol=1e-12, rtol=0)
+    return {"strategies": len(verified), "predictions_checked": len(verified) * len(baseline),
+            "accuracies": verified, "comparison": compare_run(directory, reference)}

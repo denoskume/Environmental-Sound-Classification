@@ -1,4 +1,4 @@
-"""Smoke test of real CLAP inference on five recorded ESC-50 samples."""
+"""Test CLAP inference and both encoding modes on five ESC-50 samples."""
 from pathlib import Path
 import json
 import urllib.request

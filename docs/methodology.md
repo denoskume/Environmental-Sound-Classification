@@ -4,7 +4,7 @@ ESC-50 contains 2,000 clips from 50 classes. Ten text templates are applied to t
 
 The highest-scoring prompt is selected on the same ESC-50 dataset used to measure performance. Its saved predictions support per-class and Top-k analysis. Pearson and Spearman correlations compare the class-level accuracy with manually recorded AudioSet quality and log10 video counts.
 
-The checkpoint hash and dependency versions are recorded for model inference. The notebook does not specify the exact checkpoint digest or dataset revision.
+The checkpoint hash and dependency versions are recorded for model inference. The checkpoint digest and dataset revision of the reference evaluation were not recorded.
 
 ## Embedding reuse
 

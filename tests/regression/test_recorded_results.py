@@ -10,7 +10,10 @@ def test_recorded_metrics():
 
 def test_report_rebuild(tmp_path):
     output = run(recorded=True, output_dir=tmp_path / "run")
-    for name in ("classwise_accuracy", "topk_accuracy", "audioset_all50_correlation_summary"):
+    for name in ("classwise_accuracy", "topk_accuracy", "audioset_all50_correlation_summary",
+                 "prompt_accuracy_results", "predictions_best_prompt", "esc50_metadata_preview",
+                 "esc50_class_list", "prompt_strategy_comparison_table",
+                 "classwise_lowest_highest_accuracy", "audioset_all50_metadata_vs_esc50_accuracy"):
         actual = pd.read_csv(output / "tables" / f"{name}.csv")
         expected = pd.read_csv(REFERENCE_DIR / f"{name}.csv")
         if "true_class" in actual.columns:
@@ -28,3 +31,10 @@ def test_report_rebuild(tmp_path):
     assert pd.read_csv(output / "tables/error_pairs.csv").clips.sum() == 177
     assert pd.read_csv(output / "tables/rank_distribution.csv").clips.sum() == 2000
     assert len(pd.read_csv(output / "tables/class_metrics.csv")) == 50
+
+    summary = pd.read_csv(output / "tables/results_summary.csv").set_index("Metric").Value
+    assert summary["Best prompt strategy"] == "Audio Recording"
+    assert abs(float(summary["Best Top-1 accuracy (%)"]) - 91.15) < 1e-10
+    assert abs(float(summary["Improvement (percentage points)"]) - 8.10) < 1e-10
+    assert abs(float(summary["Top-10 accuracy (%)"]) - 99.55) < 1e-10
+    assert (output / "run.json").is_file()

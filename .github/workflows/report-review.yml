@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/esc/reporting/**'
       - 'scripts/diagnose_inference.py'
+      - 'scripts/check_inference_run.py'
       - '.github/workflows/report-review.yml'
   workflow_dispatch:
 permissions:
@@ -26,6 +27,7 @@ jobs:
           github-token: ${{ github.token }}
           path: previous-inference
       - run: python scripts/diagnose_inference.py --run previous-inference --output review
+      - run: python scripts/check_inference_run.py --run previous-inference | tee review/full_run_audit.json
       - run: python scripts/run_pipeline.py --recorded --output-dir report-preview
       - run: python -m pytest -q
       - uses: actions/upload-artifact@v4

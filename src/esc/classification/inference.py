@@ -1,4 +1,4 @@
-"""Per-prompt inference, preserving the notebook evaluation order."""
+"""Rank audio classes for each prompt strategy."""
 import time
 import pandas as pd
 from tqdm import tqdm

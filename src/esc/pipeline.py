@@ -7,6 +7,7 @@ from esc.config import ROOT, DATA_DIR, REFERENCE_DIR, TOP_K
 from esc.data.download import download_dataset
 from esc.data.loader import load_dataset
 from esc.evaluation.benchmark import benchmark
+from esc.evaluation.verification import validate_predictions
 from esc.reporting.tables import export_reports
 
 
@@ -44,6 +45,7 @@ def run(*, recorded=False, dataset=None, checkpoint=None, output_dir=None, cache
         pd.DataFrame({"class": classes}).to_csv(output_dir / "tables/esc50_class_list.csv", index=False)
         # Keep each strategy's evidence for future exact comparisons.
         for strategy, table in all_predictions.items():
+            validate_predictions(table, classes)
             table.to_csv(output_dir / "tables" / f"predictions_{strategy}.csv", index=False)
         mode = "model_inference"
     export_reports(results, predictions, output_dir)

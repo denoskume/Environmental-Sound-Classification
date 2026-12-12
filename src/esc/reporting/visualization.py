@@ -1,4 +1,4 @@
-"""Export the notebook's reporting figures using the non-interactive backend."""
+"""Export evaluation tables and figures."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

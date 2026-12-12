@@ -1,5 +1,6 @@
 """Recompute evaluation metrics from saved ranked predictions."""
 import pandas as pd
+from esc.classification.prompts import STRATEGY_DISPLAY_NAMES
 
 
 def classwise_accuracy(predictions):
@@ -26,7 +27,7 @@ def summary(results, topk):
     baseline = results.loc[results.strategy == "class_only", "top1_accuracy"].iloc[0]
     lookup = dict(zip(topk["Top-k"], topk["Accuracy (%)"]))
     return pd.DataFrame([
-        ("Best prompt strategy", best.strategy),
+        ("Best prompt strategy", STRATEGY_DISPLAY_NAMES[best.strategy]),
         ("Best prompt template", best.template),
         ("Best Top-1 accuracy (%)", best.top1_accuracy * 100),
         ("Class-only baseline (%)", baseline * 100),

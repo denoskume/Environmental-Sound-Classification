@@ -128,7 +128,6 @@ The optional cached mode reuses audio embeddings across the ten prompts. The mat
 ├── app/                 # Streamlit views and shared visualization
 ├── data/                # Dataset download and AudioSet metadata
 ├── docs/                # Architecture, methodology and validation
-├── notebooks/           # Experimental notebook
 ├── outputs/             # Figures and experimental tables
 ├── reference/           # Recorded evaluation tables and validation
 ├── scripts/             # Dataset, pipeline and verification commands
@@ -183,7 +182,7 @@ python scripts/run_pipeline.py --cached
 python -m pytest -q
 ```
 
-The pipeline downloads the dataset if necessary. New runs are written to separate directories under `outputs/runs/`, including per-class precision, recall and F1, error pairs, family and fold accuracy, rank distributions and margin-coverage tables. Each inference run records the checkpoint hash, dependency versions and timing measurements.
+The pipeline downloads the dataset if necessary. New runs are written to separate directories under `outputs/runs/`, including per-class precision, recall and F1, error pairs, family and fold accuracy, rank distributions and margin-coverage tables. Each inference run records the checkpoint hash, dependency versions and timing measurements. The Python pipeline generates the evaluation tables and figures directly.
 
 ## Streamlit Application
 
@@ -212,13 +211,13 @@ The dashboard reads recorded predictions and evaluation tables. It does not requ
 | Complete Top-10 rankings matching | 1,999/2,000 |
 | Maximum absolute similarity difference | 1.669 × 10⁻⁶ |
 
-The cached CPU benchmark processed all 2,000 clips and ten prompt strategies in **239.81 s**. It preserves all recorded accuracy metrics. One clip has a swap at ranks 9 and 10; the strict numerical comparison at a tolerance of 10⁻⁶ did not pass. The uncached mode remains available as the default. The cached and notebook runtimes were measured in different environments.
+The cached CPU benchmark processed all 2,000 clips and ten prompt strategies in **239.81 s**. It preserves all recorded accuracy metrics. One clip has a swap at ranks 9 and 10; the strict numerical comparison at a tolerance of 10⁻⁶ did not pass. The uncached mode remains available as the default. The cached and uncached runtime measurements use different execution environments.
 
 [Validation protocol and diagnostic results](docs/validation.md) · [Cached run summary](reference/validation/cached_run.json)
 
 ## Reproducibility
 
-The [dataset metadata](data/metadata/), [recorded results](reference/tables/), [experimental outputs](outputs/) and [notebook](notebooks/main.ipynb) are included. Follow [Installation](#installation), [Usage](#usage) and [Validation](#validation) to reproduce and verify the results.
+The [dataset metadata](data/metadata/), [recorded results](reference/tables/) and [experimental outputs](outputs/) are included. Follow [Installation](#installation), [Usage](#usage) and [Validation](#validation) to reproduce and verify the results.
 
 ## Limitations and Future Work
 
