@@ -35,3 +35,20 @@ def test_navigation_revision():
     assert app.session_state["esc_scroll_revision"] == initial + 2
     app.run()
     assert app.session_state["esc_scroll_revision"] == initial + 2
+
+
+def test_classification_prompt_ranking():
+    app = AppTest.from_file(ENTRYPOINT, default_timeout=30)
+    app.query_params["view"] = "classification"
+    app.run()
+    assert not app.exception
+    assert any(h.value == "Top-10 prompt strategies" for h in app.subheader)
+    ranking = next(d.value for d in app.dataframe if "top1_accuracy_percent" in d.value.columns)
+    assert ranking["rank"].tolist() == list(range(1, 11))
+    assert ranking["strategy"].iloc[0] == "Audio Recording"
+    assert ranking["top1_accuracy_percent"].iloc[0] == pytest.approx(91.15)
+    assert ranking["gain"].iloc[0] == pytest.approx(8.10)
+    baseline = ranking.loc[ranking["strategy"].eq("Class Only (Baseline)")].iloc[0]
+    assert baseline["gain"] == pytest.approx(0)
+    assert ranking["gain"].iloc[-1] == pytest.approx(-1.20)
+    assert len(ranking["template"].unique()) == 10

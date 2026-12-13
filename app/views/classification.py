@@ -1,9 +1,9 @@
 """Classification: clip-level labels, cosine scores and ranked prediction review."""
 
-import pandas as pd
 import streamlit as st
 from app import charts
-from app.components import audio_sample, cards, fmt_label, page_title, table
+from app.components import audio_sample, cards, fmt_label, page_title
+from esc.classification.prompts import STRATEGY_DISPLAY_NAMES
 
 
 def render(t: dict) -> None:
@@ -37,9 +37,24 @@ def render(t: dict) -> None:
         with left:
             charts.show(charts.ranked(row), "classification_ranked")
         with right:
-            st.subheader("Ranked predictions")
-            df = pd.DataFrame({"Rank": range(1, 11),
-                               "Sound class": [fmt_label(row[f"top{i}_class"]) for i in range(1, 11)],
-                               "Similarity": [float(row[f"top{i}_similarity"]) for i in range(1, 11)]})
-            table(df.round(6), height=390, key="classification_table")
-            st.caption("Similarity scores are not calibrated probabilities.")
+            st.subheader("Top-10 prompt strategies")
+            prompts = t["prompts"]
+            baseline = float(prompts.loc[prompts.strategy.eq("class_only"), "top1_accuracy"].iloc[0])
+            ranked = prompts.sort_values("rank").head(10)
+            df = ranked[["rank", "strategy", "top1_accuracy_percent", "template"]].copy()
+            df["strategy"] = df.strategy.map(STRATEGY_DISPLAY_NAMES)
+            df["gain"] = ((ranked.top1_accuracy - baseline) * 100).round(2)
+            df["top1_accuracy_percent"] = df.top1_accuracy_percent.round(2)
+            df = df[["rank", "strategy", "top1_accuracy_percent", "gain", "template"]]
+            st.dataframe(
+                df, hide_index=True, width="stretch", height=390, key="classification_prompt_ranking",
+                column_config={
+                    "rank": st.column_config.NumberColumn("Rank", width="small", format="%d"),
+                    "strategy": st.column_config.TextColumn("Prompt strategy", width="medium"),
+                    "top1_accuracy_percent": st.column_config.NumberColumn("Top-1 (%)", width="small", format="%.2f"),
+                    "gain": st.column_config.NumberColumn("Gain (pp)", width="small", format="%.2f"),
+                    "template": st.column_config.TextColumn("Template", width="large"),
+                },
+            )
+            st.caption("Prompt accuracy and gain vs class-only baseline are measured on all 2,000 ESC-50 clips. "
+                       "The left chart ranks classes for the selected clip.")
