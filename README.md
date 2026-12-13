@@ -138,10 +138,6 @@ Results of the best-performing prompt on the 2,000 ESC-50 recordings.
 
 The model correctly classifies 1,823 recordings at rank one.
 
-<div align="center">
-  <img src="outputs/figures/topk_accuracy_line.png" alt="Top-k classification accuracy across ESC-50" width="740">
-</div>
-
 ### Prompt Strategy Evaluation
 
 | Strategy | Template | Top-1 accuracy |
@@ -157,7 +153,11 @@ The model correctly classifies 1,823 recordings at rank one.
 | Class Only (Baseline) | `{}` | 83.05% |
 | Environmental Sound | `an environmental sound of {}` | 81.85% |
 
-The best prompt improves Top-1 accuracy by **8.10 percentage points** over the class-only baseline.
+<div align="center">
+  <img src="docs/images/esc-prompt-strategy-results.png" alt="Streamlit Prompts view: measured Top-1 accuracy and gain relative to the class-only prompt" width="900">
+</div>
+
+Captured directly from the Streamlit Prompts view using the recorded ESC-50 experiment. The best prompt improves Top-1 accuracy by **8.10 percentage points** over the class-only baseline.
 
 [Detailed prompt results](reference/tables/prompt_accuracy_results.csv).
 
