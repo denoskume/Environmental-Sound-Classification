@@ -1,6 +1,10 @@
 # Environmental Sound Classification (ESC)
 
 <div align="center">
+  <img src="docs/images/esc-banner.webp" alt="ESC-50 audio waveform and power spectrogram" width="900">
+</div>
+
+<div align="center">
 
 ### **Audio Signal Processing · Machine Learning · Zero-Shot Learning · Prompt Engineering**
 
@@ -16,7 +20,7 @@ Environmental sound classification using pretrained contrastive audio-text embed
 
 ## Table of Contents
 
-- **Project at a glance:** [Project Highlights](#project-highlights) · [Application Demo](#application-demo) · [Streamlit Application](#streamlit-application) · [Overview](#overview) · [Objective](#objective)
+- **Project at a glance:** [Project Highlights](#project-highlights) · [Streamlit Application](#streamlit-application) · [Overview](#overview) · [Objective](#objective)
 - **Technical approach:** [Technical Challenges](#technical-challenges) · [Technology Stack](#technology-stack) · [Dataset](#dataset) · [Methodology](#methodology)
 - **Results and implementation:** [Results](#results) · [Project Structure](#project-structure) · [Installation](#installation) · [Usage](#usage)
 - **Verification and perspective:** [Validation](#validation) · [Reproducibility](#reproducibility) · [Limitations and Future Work](#limitations-and-future-work) · [References](#references) · [Project Credits](#project-credits)
@@ -28,14 +32,6 @@ Environmental sound classification using pretrained contrastive audio-text embed
 | **91.15%** | **99.00%** | **2,000** | **50** |
 
 Recorded results for the best of ten prompt strategies evaluated on ESC-50. The best prompt improves Top-1 accuracy by 8.10 percentage points over the class-only baseline of 83.05%. See [Results](#results) and [Limitations and Future Work](#limitations-and-future-work) for the evaluation scope.
-
-## Application Demo <a href="https://github.com/denoskume/Environmental-Sound-Classification/releases/download/demo-video/demo.mp4" title="Download MP4"><img align="right" src="docs/images/download-demo.svg" alt="Download MP4" width="16" height="16"></a>
-
-<div align="center">
-  <a href="outputs/video/demo.mp4">
-    <img src="outputs/video/demo.gif" alt="Animated preview of the Environmental Sound Classification application" width="900">
-  </a>
-</div>
 
 ## Streamlit Application
 
