@@ -79,10 +79,34 @@ def read_audio_projection() -> tuple[pd.DataFrame, list[float]]:
     return data, report["explained_variance_ratio"]
 
 
-@st.cache_data(show_spinner=False)
-def read_clip_prompt_predictions() -> pd.DataFrame | None:
-    """Load verified per-recording results from the cached full benchmark."""
+CLIP_PROMPT_SHA256 = "0f9e79b4a0fbfac87ab411f5ce882e30641ed996c40be10a6e51269327c54021"
+CLIP_PROMPT_URL = (
+    "https://raw.githubusercontent.com/denoskume/Environmental-Sound-Classification/"
+    "3c044d2557cd7a6600b27e48d1a8f88ff4b73e6f/reference/tables/clip_prompt_predictions.csv"
+)
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def read_clip_prompt_predictions() -> pd.DataFrame:
+    """Load the published scores, recovering the exact verified file if absent locally."""
+    from hashlib import sha256
+    from io import BytesIO
+    from urllib.request import urlopen
+    from esc.classification.prompts import PROMPT_TEMPLATES
+
     path = TABLES / "clip_prompt_predictions.csv"
-    if not path.is_file():
-        return None
-    return pd.read_csv(path)
+    payload = path.read_bytes() if path.is_file() else b""
+    if sha256(payload).hexdigest() != CLIP_PROMPT_SHA256:
+        # A deployment may load the application code before the data commit.
+        # Pin the source commit and verify its bytes rather than cache a missing result.
+        with urlopen(CLIP_PROMPT_URL, timeout=20) as response:
+            payload = response.read(2_000_001)
+    if sha256(payload).hexdigest() != CLIP_PROMPT_SHA256:
+        raise ValueError("Published prompt prediction checksum mismatch.")
+    data = pd.read_csv(BytesIO(payload))
+    if (len(data) != 20000 or data.filename.nunique() != 2000
+            or set(data.strategy) != set(PROMPT_TEMPLATES)
+            or data.duplicated(["filename", "strategy"]).any()
+            or not data.groupby("filename").strategy.nunique().eq(10).all()):
+        raise ValueError("Incomplete per-recording prompt results.")
+    return data

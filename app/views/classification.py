@@ -36,11 +36,13 @@ def render(t: dict) -> None:
         with left:
             charts.show(charts.ranked(row), "classification_ranked")
         with right:
-            prompts = read_clip_prompt_predictions()
-            selected = prompts.loc[prompts.filename.eq(filename)] if prompts is not None else None
-            if selected is None or len(selected) != 10:
-                st.info("Per-recording prompt results are not available yet.")
-            else:
+            try:
+                prompts = read_clip_prompt_predictions()
+                selected = prompts.loc[prompts.filename.eq(filename)]
+                if len(selected) != 10:
+                    raise ValueError("Selected audio is absent from the verified results.")
                 charts.show(charts.clip_prompt_gains(selected), "classification_prompt_gains")
                 st.caption("Selected recording: Top-1 cosine similarity difference vs the class-only prompt. "
                            "Hover for the predicted class and correctness; similarity gain is not accuracy.")
+            except (OSError, ValueError) as error:
+                st.error(f"Could not load verified prompt results: {error}")

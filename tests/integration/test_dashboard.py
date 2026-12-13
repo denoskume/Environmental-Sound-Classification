@@ -97,3 +97,27 @@ def test_clip_prompt_gain_values():
     changed = data.copy()
     changed.loc[changed.strategy.eq("audio_recording"), "top1_similarity"] = .3
     assert list(charts.clip_prompt_gains(changed).data[0].y) != list(bars.y)
+
+
+def test_clip_prompt_predictions_download_fallback(monkeypatch, tmp_path):
+    from io import BytesIO
+    from app import components
+    import urllib.request
+
+    payload = (components.TABLES / "clip_prompt_predictions.csv").read_bytes()
+    components.read_clip_prompt_predictions.clear()
+    monkeypatch.setattr(components, "TABLES", tmp_path)
+    calls = []
+
+    def download(url, timeout):
+        calls.append(url)
+        return BytesIO(payload)
+
+    monkeypatch.setattr(urllib.request, "urlopen", download)
+    try:
+        data = components.read_clip_prompt_predictions()
+        assert len(data) == 20000
+        assert calls == [components.CLIP_PROMPT_URL]
+        assert data.groupby("filename").strategy.nunique().eq(10).all()
+    finally:
+        components.read_clip_prompt_predictions.clear()
