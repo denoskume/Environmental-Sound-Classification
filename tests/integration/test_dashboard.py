@@ -40,23 +40,44 @@ def test_navigation_revision():
 
 def test_classification_prompt_ranking():
     from app.components import read_clip_prompt_predictions
+
+    data = read_clip_prompt_predictions()
+    assert data is not None, "Published prompt predictions are required"
+    assert len(data) == 20000
+    assert data.groupby("filename").strategy.nunique().eq(10).all()
+    assert not data.duplicated(["filename", "strategy"]).any()
+
     app = AppTest.from_file(ENTRYPOINT, default_timeout=30)
     app.query_params["view"] = "classification"
     app.run()
-    assert not app.exception
-    figures = [json.loads(chart.proto.spec) for chart in app.get("plotly_chart")]
-    titles = [figure["layout"].get("title", {}).get("text") for figure in figures]
-    assert "Top-10 predictions" in titles
-    if read_clip_prompt_predictions() is not None:
-        assert "Prompt gain — selected audio" in titles
-        first = next(f for f in figures if f["layout"]["title"]["text"] == "Prompt gain — selected audio")
-        app.selectbox(key="classification_class").select("dog").run()
+
+    def figures():
         assert not app.exception
-        figures = [json.loads(chart.proto.spec) for chart in app.get("plotly_chart")]
-        second = next(f for f in figures if f["layout"]["title"]["text"] == "Prompt gain — selected audio")
-        assert first["data"] != second["data"]
-    else:
-        assert any("Per-recording prompt results" in info.value for info in app.info)
+        return {fig["layout"]["title"]["text"]: fig
+                for chart in app.get("plotly_chart")
+                if (fig := json.loads(chart.proto.spec))["layout"].get("title", {}).get("text")}
+
+    def check_clip(filename):
+        plots = figures()
+        assert "Top-10 predictions" in plots
+        gain = plots["Prompt gain — selected audio"]["data"][0]
+        expected = data[data.filename.eq(filename)].sort_values(["top1_similarity", "strategy"])
+        baseline = expected.loc[expected.strategy.eq("class_only"), "top1_similarity"].iloc[0]
+        assert gain["text"] == [f"{v-baseline:+.3f}" for v in expected.top1_similarity]
+        return plots["Top-10 predictions"]["data"], gain["text"]
+
+    app.selectbox(key="classification_class").select("dog").run()
+    first_file = app.selectbox(key="classification_file").value
+    first = check_clip(first_file)
+
+    app.selectbox(key="classification_class").select("vacuum_cleaner").run()
+    app.selectbox(key="classification_file").select("1-100210-A-36.wav").run()
+    second = check_clip("1-100210-A-36.wav")
+    app.selectbox(key="classification_file").select("1-100210-B-36.wav").run()
+    third = check_clip("1-100210-B-36.wav")
+    assert first[0] != second[0] and first[1] != second[1]
+    assert second[0] != third[0] and second[1] != third[1]
+    assert not any("top1_accuracy_percent" in d.value.columns for d in app.dataframe)
 
 
 def test_clip_prompt_gain_values():
