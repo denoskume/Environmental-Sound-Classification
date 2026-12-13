@@ -77,3 +77,12 @@ def read_audio_projection() -> tuple[pd.DataFrame, list[float]]:
     data = pd.read_csv(TABLES / "esc50_audio_pca.csv")
     report = json.loads((ROOT / "reference/validation/audio_pca.json").read_text(encoding="utf-8"))
     return data, report["explained_variance_ratio"]
+
+
+@st.cache_data(show_spinner=False)
+def read_clip_prompt_predictions() -> pd.DataFrame | None:
+    """Load verified per-recording results from the cached full benchmark."""
+    path = TABLES / "clip_prompt_predictions.csv"
+    if not path.is_file():
+        return None
+    return pd.read_csv(path)

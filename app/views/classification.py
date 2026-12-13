@@ -2,7 +2,7 @@
 
 import streamlit as st
 from app import charts
-from app.components import audio_sample, cards, fmt_label, page_title
+from app.components import audio_sample, cards, fmt_label, page_title, read_clip_prompt_predictions
 
 
 def render(t: dict) -> None:
@@ -36,6 +36,11 @@ def render(t: dict) -> None:
         with left:
             charts.show(charts.ranked(row), "classification_ranked")
         with right:
-            charts.show(charts.gains(t["prompts"]), "classification_prompt_gains")
-            st.caption("Prompt gains are measured on all 2,000 ESC-50 clips relative to the class-only baseline. "
-                       "The left chart ranks classes for the selected clip.")
+            prompts = read_clip_prompt_predictions()
+            selected = prompts.loc[prompts.filename.eq(filename)] if prompts is not None else None
+            if selected is None or len(selected) != 10:
+                st.info("Per-recording prompt results are not available yet.")
+            else:
+                charts.show(charts.clip_prompt_gains(selected), "classification_prompt_gains")
+                st.caption("Selected recording: Top-1 cosine similarity difference vs the class-only prompt. "
+                           "Hover for the predicted class and correctness; similarity gain is not accuracy.")

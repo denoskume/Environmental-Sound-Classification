@@ -308,3 +308,25 @@ def audio_pca(projection: pd.DataFrame, variance: list[float]) -> go.Figure:
     fig.update_yaxes(tickangle=0, nticks=5, tickformat=".2f", title_standoff=12,
                      zeroline=True, zerolinecolor="#CFD8E3")
     return fig
+
+
+def clip_prompt_gains(results) -> go.Figure:
+    """Rank the selected recording's ten prompts by Top-1 cosine gain."""
+    baseline = float(results.loc[results.strategy.eq("class_only"), "top1_similarity"].iloc[0])
+    d = results.sort_values(["top1_similarity", "strategy"]).copy()
+    delta = d.top1_similarity - baseline
+    labels = d.strategy.map(STRATEGY_DISPLAY_NAMES)
+    custom = list(zip(d.predicted_class.map(fmt_label), d.top1_similarity,
+                      d.correct.map({True: "Correct", False: "Incorrect"})))
+    fig = go.Figure(go.Bar(
+        x=delta, y=labels, orientation="h",
+        marker_color=[TEAL if v > 0 else ORANGE if v < 0 else GRAY for v in delta],
+        text=[f"{v:+.3f}" for v in delta], textposition="outside", cliponaxis=False,
+        customdata=custom,
+        hovertemplate="%{y}<br>Gain: %{x:+.4f}<br>Top-1 similarity: %{customdata[1]:.4f}"
+                      "<br>Prediction: %{customdata[0]} (%{customdata[2]})<extra></extra>",
+    ))
+    span = max(float(delta.max() - delta.min()), .02)
+    fig.update_xaxes(range=[min(0, float(delta.min())) - span*.22,
+                            max(0, float(delta.max())) + span*.30])
+    return style(fig, "Prompt gain — selected audio", "Top-1 cosine similarity gain")
