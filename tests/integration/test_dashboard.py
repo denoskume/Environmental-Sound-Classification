@@ -1,5 +1,6 @@
 """Exercise all seven views using Streamlit's application test harness."""
 from pathlib import Path
+import json
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -42,13 +43,20 @@ def test_classification_prompt_ranking():
     app.query_params["view"] = "classification"
     app.run()
     assert not app.exception
-    assert any(h.value == "Top-10 prompt strategies" for h in app.subheader)
-    ranking = next(d.value for d in app.dataframe if "top1_accuracy_percent" in d.value.columns)
-    assert ranking["rank"].tolist() == list(range(1, 11))
-    assert ranking["strategy"].iloc[0] == "Audio Recording"
-    assert ranking["top1_accuracy_percent"].iloc[0] == pytest.approx(91.15)
-    assert ranking["gain"].iloc[0] == pytest.approx(8.10)
-    baseline = ranking.loc[ranking["strategy"].eq("Class Only (Baseline)")].iloc[0]
-    assert baseline["gain"] == pytest.approx(0)
-    assert ranking["gain"].iloc[-1] == pytest.approx(-1.20)
-    assert len(ranking["template"].unique()) == 10
+    figures = [json.loads(chart.proto.spec) for chart in app.get("plotly_chart")]
+    titles = [figure["layout"].get("title", {}).get("text") for figure in figures]
+    assert "Top-10 predictions" in titles
+    assert "Gain relative to class-only prompt" in titles
+    assert not any("top1_accuracy_percent" in d.value.columns for d in app.dataframe)
+
+    from app import charts
+    from app.components import read_tables
+
+    figure = charts.gains(read_tables()["prompts"])
+    bars = figure.data[0]
+    assert bars.orientation == "h"
+    assert len(bars.y) == 10
+    assert bars.y[-1] == "Audio Recording"
+    assert float(bars.x[-1]) == pytest.approx(8.10)
+    assert float(bars.x[0]) == pytest.approx(-1.20)
+    assert float(bars.x[list(bars.y).index("Class Only (Baseline)")]) == pytest.approx(0)
