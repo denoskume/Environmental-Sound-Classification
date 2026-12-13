@@ -1,0 +1,21 @@
+{
+  "source_run": 48870092016,
+  "source_artifact": 16568210684,
+  "clips": 2000,
+  "strategies": 10,
+  "rows": 20000,
+  "all_recorded_prompt_accuracies_match": true,
+  "source_sha256": {
+    "class_only": "90e8ad22a46fac64538f8a53a3304f78983ca829dad5fd443c617597b400b02c",
+    "a_class": "923daca81b5bb732b429e7e33ad0f0b76521617f96e5d803aeb5eb15dc3de62d",
+    "sound_of": "d515b0ba3dedffe92df82737be3e73f5ae6d8bbd49667d36b97b1086276a6473",
+    "sound_of_a": "45d97d10adaf333d3b4b54b7ea9d5e27dd263ba09965ba778524659d0d4caf9f",
+    "audio_recording": "612953635154328b8f5379b1cc0588a0fa0f3624b04995bb29cf38809169025d",
+    "recording_sound": "941e227c1dacda4d3fc337478dc57d4a2e2cde40f90d4eb13aa3b89024de293b",
+    "sound_clip": "e56da02e98ee47b5ecf526a4344937dced5ab1ddfe663bf37df21182718f5ea7",
+    "this_is_sound": "00867a8f6acac9dc3026a9f625e79ddc72512e7db5b97baf2982206eba65c0c2",
+    "environmental_sound": "8535c913dd3ff95a75de7f8bf4e68e355d9f2b7ad09c8a67acc2b2f761ba1a3e",
+    "heard_sound": "b4dcf72fb122fa61868bd693817af06b9d16895203bfea9815aae78f64f97a2e"
+  },
+  "output_sha256": "0f9e79b4a0fbfac87ab411f5ce882e30641ed996c40be10a6e51269327c54021"
+}
