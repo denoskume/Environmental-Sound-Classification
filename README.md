@@ -19,10 +19,10 @@ See the [getting started guide](https://denoskume.github.io/Environmental-Sound-
 
 ## Links
 
-- [Documentation](https://denoskume.github.io/Environmental-Sound-Classification/)
-- [Dataset](https://denoskume.github.io/Environmental-Sound-Classification/dataset.html)
-- [Methodology](https://denoskume.github.io/Environmental-Sound-Classification/approach.html)
-- [Results and limitations](https://denoskume.github.io/Environmental-Sound-Classification/results.html)
-- [Developer guide](https://denoskume.github.io/Environmental-Sound-Classification/developer-guide.html)
-- [Demo](https://denoskume.github.io/Environmental-Sound-Classification/demo.html) · [Live application](https://environmental-sound-classification-esc.streamlit.app/)
-- [References and credits](https://denoskume.github.io/Environmental-Sound-Classification/references.html)
+- <a href="https://denoskume.github.io/Environmental-Sound-Classification/" target="_blank" rel="noopener noreferrer">Documentation</a>
+- <a href="https://denoskume.github.io/Environmental-Sound-Classification/dataset.html" target="_blank" rel="noopener noreferrer">Dataset</a>
+- <a href="https://denoskume.github.io/Environmental-Sound-Classification/approach.html" target="_blank" rel="noopener noreferrer">Methodology</a>
+- <a href="https://denoskume.github.io/Environmental-Sound-Classification/results.html" target="_blank" rel="noopener noreferrer">Results and limitations</a>
+- <a href="https://denoskume.github.io/Environmental-Sound-Classification/developer-guide.html" target="_blank" rel="noopener noreferrer">Developer guide</a>
+- <a href="https://denoskume.github.io/Environmental-Sound-Classification/demo.html" target="_blank" rel="noopener noreferrer">Demo</a> · <a href="https://environmental-sound-classification-esc.streamlit.app/" target="_blank" rel="noopener noreferrer">Live application</a>
+- <a href="https://denoskume.github.io/Environmental-Sound-Classification/references.html" target="_blank" rel="noopener noreferrer">References and credits</a>
