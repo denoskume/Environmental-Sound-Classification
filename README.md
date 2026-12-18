@@ -15,14 +15,14 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-See the [getting started guide](docs/getting-started.md) for environment setup and experiment commands.
+See the [getting started guide](https://denoskume.github.io/Environmental-Sound-Classification/getting-started.html) for environment setup and experiment commands.
 
 ## Links
 
-- [Documentation](docs/index.md)
-- [Dataset](docs/dataset.md)
-- [Methodology](docs/approach.md)
-- [Results and limitations](docs/results.md)
-- [Developer guide](docs/developer-guide.md)
-- [Demo](docs/demo.md) · [Live application](https://environmental-sound-classification-esc.streamlit.app/)
-- [References and credits](docs/references.md)
+- [Documentation](https://denoskume.github.io/Environmental-Sound-Classification/)
+- [Dataset](https://denoskume.github.io/Environmental-Sound-Classification/dataset.html)
+- [Methodology](https://denoskume.github.io/Environmental-Sound-Classification/approach.html)
+- [Results and limitations](https://denoskume.github.io/Environmental-Sound-Classification/results.html)
+- [Developer guide](https://denoskume.github.io/Environmental-Sound-Classification/developer-guide.html)
+- [Demo](https://denoskume.github.io/Environmental-Sound-Classification/demo.html) · [Live application](https://environmental-sound-classification-esc.streamlit.app/)
+- [References and credits](https://denoskume.github.io/Environmental-Sound-Classification/references.html)

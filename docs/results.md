@@ -1,12 +1,12 @@
 # Results
 
-### Overall Classification Performance
+## Overall Classification Performance
 
 Results of the best-performing prompt on the 2,000 ESC-50 recordings.
 
 The model correctly classifies 1,823 recordings at rank one.
 
-### Prompt Strategy Evaluation
+## Prompt Strategy Evaluation
 
 | Strategy | Template | Top-1 accuracy |
 |---|---|---:|
@@ -29,7 +29,7 @@ Captured directly from the Streamlit Prompts view using the recorded ESC-50 expe
 
 [Detailed prompt results](../reference/tables/prompt_accuracy_results.csv).
 
-### Class-Level Performance
+## Class-Level Performance
 
 Nineteen classes achieve 100% Top-1 accuracy. The three most difficult classes are:
 
@@ -43,7 +43,7 @@ Explore class-level accuracy, sound-family performance, ranked predictions and c
 
 [Class-wise results](../reference/tables/classwise_accuracy.csv) · [Prediction data](../reference/tables/predictions_best_prompt.csv).
 
-### AudioSet Correlation Analysis
+## AudioSet Correlation Analysis
 
 | Variable | Pearson r | p-value | Spearman rho |
 |---|---:|---:|---:|
