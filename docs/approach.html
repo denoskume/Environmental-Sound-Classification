@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A zero-shot environmental sound classification pipeline using pretrained CLAP audio-text embeddings to evaluate ten prompt strategies on the ESC-50 dataset.">
+  <title>Methodology | ESC Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="esc">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">ESC</span><span>Environmental Sound Classification<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Environmental-Sound-Classification">GitHub repository ↗</a><a href="https://environmental-sound-classification-esc.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="dataset.html">Dataset</a><a href="approach.html" aria-current="page">Methodology</a><a href="results.html">Results</a><a href="developer-guide.html">Developer guide</a><a href="demo.html">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-grid">
+    <article><h1 id="methodology">Methodology</h1>
+<h2 id="technical-challenges">Technical Challenges</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Challenge</th>
+<th>Approach</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sensitivity to prompt wording</td>
+<td>Evaluate ten templates on identical audio clips and class labels</td>
+</tr>
+<tr class="even">
+<td>Uneven classification performance across sound classes</td>
+<td>Examine class-wise accuracy, ranked predictions and the similarity margin</td>
+</tr>
+<tr class="odd">
+<td>Repeated audio encoding across prompt strategies</td>
+<td>Reuse normalized audio embeddings within one evaluation run</td>
+</tr>
+<tr class="even">
+<td>Mapping ESC-50 classes to AudioSet categories</td>
+<td>Maintain a class-level mapping and compare Pearson and Spearman correlations</td>
+</tr>
+<tr class="odd">
+<td>Reproducibility across execution environments</td>
+<td>Verify checkpoint hashes, dependency versions, ranked predictions and numerical differences</td>
+</tr>
+</tbody>
+</table>
+<h2 id="methodology-1">Methodology</h2>
+<ol type="1">
+<li>Download ESC-50 and validate its metadata and audio inventory.</li>
+<li>Generate ten text-prompt strategies for the 50 class labels.</li>
+<li>Compute audio and text embeddings using CLAP with fusion disabled.</li>
+<li>L2-normalize the embeddings and calculate cosine similarity.</li>
+<li>Rank the ten most similar classes and evaluate each prompt strategy.</li>
+<li>Analyse Top-k performance, class-wise accuracy and AudioSet correlations.</li>
+</ol>
+<div align="center">
+  <img src="images/classification-pipeline.svg" alt="ESC recorded evaluation and live CLAP inference workflows" width="740">
+</div>
+
+<p>The optional cached mode reuses audio embeddings across the ten prompts. The mathematical operations used for classification are unchanged. Recorded predictions can also regenerate reports without CLAP inference. Live Classification uses the same pretrained audio-text matching principle on new recordings, without reference labels or accuracy claims.</p>
+<p><a href="methodology.html">Detailed methodology</a></p>
+<nav aria-label="Adjacent pages" class="adjacent"><a href="dataset.html"><small>Previous</small>Dataset</a><a href="results.html"><small>Next</small>Results</a></nav></article>
+    <aside class="outline" aria-label="On this page"><div>On this page</div><ul><li><a href="#technical-challenges">Technical Challenges</a></li><li><a href="#methodology-1">Methodology</a></li></ul></aside>
+  </main>
+  <footer><span>Environmental Sound Classification (ESC)</span><a href="https://github.com/denoskume/Environmental-Sound-Classification/blob/main/docs/approach.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>

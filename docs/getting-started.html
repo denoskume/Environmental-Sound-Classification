@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A zero-shot environmental sound classification pipeline using pretrained CLAP audio-text embeddings to evaluate ten prompt strategies on the ESC-50 dataset.">
+  <title>Getting started | ESC Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="esc">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">ESC</span><span>Environmental Sound Classification<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Environmental-Sound-Classification">GitHub repository ↗</a><a href="https://environmental-sound-classification-esc.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html">Documentation</a><a href="getting-started.html" aria-current="page">Getting started</a><a href="dataset.html">Dataset</a><a href="approach.html">Methodology</a><a href="results.html">Results</a><a href="developer-guide.html">Developer guide</a><a href="demo.html">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-grid">
+    <article><h1 id="getting-started">Getting started</h1>
+<h2 id="installation">Installation</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li>Python 3.12 (tested runtime)</li>
+<li>Git (optional when downloading the ZIP archive)</li>
+</ul>
+<h3 id="clone-the-repository">Clone the Repository</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/denoskume/Environmental-Sound-Classification.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> Environmental-Sound-Classification</span></code></pre></div>
+<p>Alternatively, download and extract the repository ZIP archive.</p>
+<h3 id="create-a-virtual-environment">Create a Virtual Environment</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> venv .venv</span></code></pre></div>
+<p>Windows:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="fu">venv</span>\Scripts\Activate<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div>
+<p>Linux / macOS:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate</span></code></pre></div>
+<h3 id="install-dependencies">Install Dependencies</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements.txt</span></code></pre></div>
+<p>Linux installs the CPU builds of PyTorch, torchaudio and torchvision by default, matching the Streamlit deployment and the automated inference checks. The audio encoder dependencies are pinned to the validated environment. For CPU-only inference, install the matching PyTorch CPU wheels before installing the remaining dependencies.</p>
+<p>See <a href="https://github.com/denoskume/Environmental-Sound-Classification/blob/main/requirements.txt">requirements.txt</a> for the complete dependency list.</p>
+<h2 id="usage">Usage</h2>
+<h3 id="verify-results-and-regenerate-reports">Verify Results and Regenerate Reports</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/verify_results.py</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/run_pipeline.py <span class="at">--recorded</span></span></code></pre></div>
+<h3 id="full-model-inference">Full Model Inference</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/run_pipeline.py</span></code></pre></div>
+<h3 id="optional-embedding-cache">Optional Embedding Cache</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/run_pipeline.py <span class="at">--cached</span></span></code></pre></div>
+<h3 id="launch-the-application">Launch the Application</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> streamlit run streamlit_app.py</span></code></pre></div>
+<p>The pipeline downloads the dataset if necessary. New runs are written to separate directories under <code>outputs/runs/</code>, including per-class precision, recall and F1, error pairs, family and fold accuracy, rank distributions and margin-coverage tables. Each inference run records the checkpoint hash, dependency versions and timing measurements. The Python pipeline generates the evaluation tables and figures directly.</p>
+<nav aria-label="Adjacent pages" class="adjacent"><a href="index.html"><small>Previous</small>Documentation</a><a href="dataset.html"><small>Next</small>Dataset</a></nav></article>
+    <aside class="outline" aria-label="On this page"><div>On this page</div><ul><li><a href="#installation">Installation</a></li><li><a href="#usage">Usage</a></li></ul></aside>
+  </main>
+  <footer><span>Environmental Sound Classification (ESC)</span><a href="https://github.com/denoskume/Environmental-Sound-Classification/blob/main/docs/getting-started.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "title": "Environmental Sound Classification (ESC)",
+  "short": "ESC",
+  "summary": "A zero-shot environmental sound classification pipeline using pretrained CLAP audio-text embeddings to evaluate ten prompt strategies on the ESC-50 dataset.",
+  "repository": "https://github.com/denoskume/Environmental-Sound-Classification",
+  "app": "https://environmental-sound-classification-esc.streamlit.app/",
+  "nav": [
+    [
+      "index",
+      "Documentation"
+    ],
+    [
+      "getting-started",
+      "Getting started"
+    ],
+    [
+      "dataset",
+      "Dataset"
+    ],
+    [
+      "approach",
+      "Methodology"
+    ],
+    [
+      "results",
+      "Results"
+    ],
+    [
+      "developer-guide",
+      "Developer guide"
+    ],
+    [
+      "demo",
+      "Demo"
+    ],
+    [
+      "references",
+      "References"
+    ]
+  ],
+  "pages": [
+    "approach",
+    "architecture",
+    "dataset",
+    "demo",
+    "developer-guide",
+    "getting-started",
+    "index",
+    "methodology",
+    "references",
+    "results",
+    "validation"
+  ],
+  "accent": "#6c47b4",
+  "nav_descriptions": {
+    "getting-started": "Set up Python and run the pipeline or dashboard.",
+    "dataset": "Explore ESC-50 recordings, metadata and class structure.",
+    "approach": "Understand the experimental design and processing stages.",
+    "results": "Review recorded metrics, comparisons and limitations.",
+    "developer-guide": "Inspect architecture, dependencies and verification procedures.",
+    "demo": "Explore the live application and its views.",
+    "references": "Find research sources and project credits."
+  }
+}

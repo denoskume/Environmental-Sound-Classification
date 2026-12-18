@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A zero-shot environmental sound classification pipeline using pretrained CLAP audio-text embeddings to evaluate ten prompt strategies on the ESC-50 dataset.">
+  <title>Application demo | ESC Documentation</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body class="esc">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html"><span class="mark">ESC</span><span>Environmental Sound Classification<small>Documentation</small></span></a>
+      <div class="external"><a href="https://github.com/denoskume/Environmental-Sound-Classification">GitHub repository ↗</a><a href="https://environmental-sound-classification-esc.streamlit.app/">Live application ↗</a></div>
+    </div>
+    <nav class="navigation" aria-label="Primary navigation"><a href="index.html">Documentation</a><a href="getting-started.html">Getting started</a><a href="dataset.html">Dataset</a><a href="approach.html">Methodology</a><a href="results.html">Results</a><a href="developer-guide.html">Developer guide</a><a href="demo.html" aria-current="page">Demo</a><a href="references.html">References</a></nav>
+  </header>
+  <main id="main" class="article-single">
+    <article><h1 id="application-demo">Application demo</h1>
+<p>The Streamlit application presents figures, tables and audio-level results through seven views:</p>
+<table>
+<thead>
+<tr class="header">
+<th>View</th>
+<th>What to explore</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://environmental-sound-classification-esc.streamlit.app/?view=overview">Overview</a></td>
+<td>Key metrics, prompt performance and Top-k accuracy</td>
+</tr>
+<tr class="even">
+<td><a href="https://environmental-sound-classification-esc.streamlit.app/?view=dataset">Dataset</a></td>
+<td>Sound-family distribution, PCA of 2,000 CLAP audio embeddings, audio player, waveform and spectrogram</td>
+</tr>
+<tr class="odd">
+<td><a href="https://environmental-sound-classification-esc.streamlit.app/?view=live%20classification">Live Classification</a></td>
+<td>Inference workspace for new WAV uploads or microphone clips; custom candidate classes, predefined/custom prompts and sensitivity analysis</td>
+</tr>
+<tr class="even">
+<td><a href="https://environmental-sound-classification-esc.streamlit.app/?view=classification">Classification</a></td>
+<td>Top-10 predictions, per-recording prompt similarity gains, audio signal analysis and correct/incorrect filters</td>
+</tr>
+<tr class="odd">
+<td><a href="https://environmental-sound-classification-esc.streamlit.app/?view=prompts">Prompts</a></td>
+<td>Prompt accuracy and gain over the baseline</td>
+</tr>
+<tr class="even">
+<td><a href="https://environmental-sound-classification-esc.streamlit.app/?view=analytics">Analytics</a></td>
+<td>Precision–recall, F1, error pairs, rank distribution, coverage, confusion matrix and AudioSet correlations</td>
+</tr>
+<tr class="odd">
+<td><a href="https://environmental-sound-classification-esc.streamlit.app/?view=benchmark">Benchmark</a></td>
+<td>Execution timings, time breakdown and prediction agreement</td>
+</tr>
+</tbody>
+</table>
+<p>Live Classification supports new WAV uploads and microphone recordings, predefined or custom candidate classes, and prompt sensitivity analysis. The recorded views present the ESC-50 evaluation; the full benchmark is available through the command-line pipeline.</p>
+<p><strong><a href="https://environmental-sound-classification-esc.streamlit.app/">Open the live Streamlit application</a></strong></p>
+<nav aria-label="Adjacent pages" class="adjacent"><a href="developer-guide.html"><small>Previous</small>Developer guide</a><a href="references.html"><small>Next</small>References</a></nav></article>
+    
+  </main>
+  <footer><span>Environmental Sound Classification (ESC)</span><a href="https://github.com/denoskume/Environmental-Sound-Classification/blob/main/docs/demo.md">View page source on GitHub ↗</a></footer>
+</body>
+</html>
