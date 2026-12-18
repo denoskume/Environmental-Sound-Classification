@@ -53,12 +53,21 @@
   ],
   "accent": "#6c47b4",
   "nav_descriptions": {
-    "getting-started": "Set up Python and run the pipeline or dashboard.",
-    "dataset": "Explore ESC-50 recordings, metadata and class structure.",
-    "approach": "Understand the experimental design and processing stages.",
-    "results": "Review recorded metrics, comparisons and limitations.",
-    "developer-guide": "Inspect architecture, dependencies and verification procedures.",
-    "demo": "Explore the live application and its views.",
-    "references": "Find research sources and project credits."
+    "getting-started": "Prepare your Python environment and follow the steps to reproduce the pipeline or launch the dashboard.",
+    "dataset": "Discover the ESC-50 recordings, class labels, sound families and metadata used to evaluate the model.",
+    "approach": "Understand how CLAP audio-text embeddings, cosine similarity and prompt strategies are used for zero-shot classification.",
+    "results": "Compare prompt strategies, Top-k accuracy, class-level errors and AudioSet correlations, including the limits of the evaluation.",
+    "developer-guide": "Review the source architecture, dependencies, execution commands and validation procedures for reproducing the experiments.",
+    "demo": "Explore the interactive dashboard, listen to recordings and try live audio classification with custom prompts.",
+    "references": "Consult the supporting scientific publications, project credits and relevant research references."
+  },
+  "nav_actions": {
+    "getting-started": "Getting started guide",
+    "dataset": "Explore the dataset",
+    "approach": "View the methodology",
+    "results": "View the results",
+    "developer-guide": "Developer guide",
+    "demo": "Explore the application",
+    "references": "References and credits"
   }
 }
