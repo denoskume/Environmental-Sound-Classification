@@ -6,6 +6,8 @@ A zero-shot environmental sound classification pipeline using pretrained CLAP au
 
 Recorded best-prompt Top-1 accuracy: **91.15%** (class-only baseline: 83.05%). Prompt selection and evaluation use the same 2,000 ESC-50 recordings.
 
+<a href="https://denoskume.github.io/portfolio/#/esc" target="_blank" rel="noopener noreferrer">Read the project report</a>
+
 ## Quick start
 
 ```bash
@@ -15,14 +17,10 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-See the [getting started guide](https://denoskume.github.io/Environmental-Sound-Classification/getting-started.html) for environment setup and experiment commands.
+<a href="https://denoskume.github.io/portfolio/#/esc/methodology/implementation" target="_blank" rel="noopener noreferrer">Reproduction steps</a>
 
-## Links
+## Project documentation
 
-- <a href="https://denoskume.github.io/Environmental-Sound-Classification/" target="_blank" rel="noopener noreferrer">Documentation</a>
-- <a href="https://denoskume.github.io/Environmental-Sound-Classification/dataset.html" target="_blank" rel="noopener noreferrer">Dataset</a>
-- <a href="https://denoskume.github.io/Environmental-Sound-Classification/approach.html" target="_blank" rel="noopener noreferrer">Methodology</a>
-- <a href="https://denoskume.github.io/Environmental-Sound-Classification/results.html" target="_blank" rel="noopener noreferrer">Results and limitations</a>
-- <a href="https://denoskume.github.io/Environmental-Sound-Classification/developer-guide.html" target="_blank" rel="noopener noreferrer">Developer guide</a>
-- <a href="https://denoskume.github.io/Environmental-Sound-Classification/demo.html" target="_blank" rel="noopener noreferrer">Demo</a> · <a href="https://environmental-sound-classification-esc.streamlit.app/" target="_blank" rel="noopener noreferrer">Live application</a>
-- <a href="https://denoskume.github.io/Environmental-Sound-Classification/references.html" target="_blank" rel="noopener noreferrer">References and credits</a>
+<a href="https://denoskume.github.io/portfolio/#/esc/overview" target="_blank" rel="noopener noreferrer">Overview</a> · <a href="https://denoskume.github.io/portfolio/#/esc/data" target="_blank" rel="noopener noreferrer">Data</a> · <a href="https://denoskume.github.io/portfolio/#/esc/methodology" target="_blank" rel="noopener noreferrer">Methodology</a> · <a href="https://denoskume.github.io/portfolio/#/esc/results" target="_blank" rel="noopener noreferrer">Results</a> · <a href="https://denoskume.github.io/portfolio/#/esc/discussion" target="_blank" rel="noopener noreferrer">Discussion</a>
+
+<a href="https://environmental-sound-classification-esc.streamlit.app/" target="_blank" rel="noopener noreferrer">Live application</a> · <a href="https://denoskume.github.io/portfolio/#/esc/discussion/references" target="_blank" rel="noopener noreferrer">References and credits</a>
