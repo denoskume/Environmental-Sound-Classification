@@ -151,3 +151,7 @@ Data Science, Signal and Image Processing
 École Centrale de Nantes, France
 
 [GitHub](https://github.com/denoskume) · [LinkedIn](https://www.linkedin.com/in/denoskume)
+
+### License
+
+The [MIT License](LICENSE) covers the original code by Denos Kume. It excludes other contributors’ work and third-party material. ESC-50 recordings, AudioSet metadata and model weights retain their own terms. See the [dataset notes](data/README.md).
