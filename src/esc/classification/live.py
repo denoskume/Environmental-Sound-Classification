@@ -1,9 +1,17 @@
 """On-demand sound recognition with the pretrained audio-text model.
 
-Need: classify new recordings rather than replay saved predictions.
-Approach: reuse the existing normalized embedding functions and cosine ranking.
-Workflow: validate WAV inputs, encode each clip once, compare selected prompts,
-and return ranked labels and measured inference times.
+Problem
+-------
+Classify new recordings rather than replay saved predictions.
+
+Approach
+--------
+Reuse the existing normalized embedding functions and cosine ranking.
+
+Workflow
+--------
+Validate WAV inputs, encode each clip once, compare selected prompts, and
+return ranked labels and measured inference times.
 """
 from __future__ import annotations
 
@@ -34,7 +42,24 @@ MAX_CUSTOM_PROMPTS = 5
 
 
 def validate_audio(payload: bytes) -> float:
-    """Check WAV size, sampling rate, channels and duration before encoding."""
+    """Check WAV size, sampling rate, channels and duration before encoding.
+
+    Parameters
+    ----------
+    payload : bytes
+        Complete mono or stereo WAV file, at most 8 MiB.
+
+    Returns
+    -------
+    float
+        Clip duration in seconds.
+
+    Raises
+    ------
+    ValueError
+        The WAV violates the size, duration (0.1 to 10 seconds), sample rate (8
+        to 96 kHz), channel or finite sample requirements.
+    """
     if not payload or len(payload) > MAX_BYTES:
         raise ValueError("WAV must be between 1 byte and 8 MiB.")
     rate, samples = wavfile.read(BytesIO(payload))
@@ -49,7 +74,29 @@ def validate_audio(payload: bytes) -> float:
 
 
 def parse_classes(text: str) -> list[str]:
-    """Parse 2–50 distinct candidate labels, one per line."""
+    r"""Parse 2–50 distinct candidate labels, one per line.
+
+    Parameters
+    ----------
+    text : str
+        One candidate per line. Blank lines are ignored.
+
+    Returns
+    -------
+    list
+        Trimmed labels in input order, preserving spelling and underscores.
+
+    Raises
+    ------
+    ValueError
+        The count is outside 2 to 50, a label exceeds 80 characters or
+        normalized labels collide.
+
+    Examples
+    --------
+    >>> parse_classes("dog\nrain")
+    ['dog', 'rain']
+    """
     labels = [line.strip() for line in text.splitlines() if line.strip()]
     normalized = [label.replace("_", " ").casefold() for label in labels]
     if not 2 <= len(labels) <= MAX_CLASSES or len(set(normalized)) != len(labels):
@@ -60,7 +107,24 @@ def parse_classes(text: str) -> list[str]:
 
 
 def parse_templates(text: str) -> dict[str, str]:
-    """Parse up to five custom templates with exactly one class placeholder."""
+    """Parse up to five custom templates with exactly one class placeholder.
+
+    Parameters
+    ----------
+    text : str
+        One template per line with a single {} insertion point for the label.
+
+    Returns
+    -------
+    dict
+        Templates keyed by custom_1, custom_2 and so on in input order.
+
+    Raises
+    ------
+    ValueError
+        Templates repeat, exceed five entries or 180 characters each, or contain
+        invalid braces.
+    """
     templates = [line.strip() for line in text.splitlines() if line.strip()]
     if len(templates) > MAX_CUSTOM_PROMPTS or len(set(templates)) != len(templates):
         raise ValueError("Provide at most five distinct custom prompts.")
@@ -78,6 +142,10 @@ def classify_audio(model: CLAP_Module, device: torch.device, clips: list[tuple[s
 
     Parameters
     ----------
+    model : CLAP_Module
+        Pretrained encoder shared across recordings.
+    device : torch.device
+        Device for audio and text inference.
     clips : list
         Pairs of display filenames and WAV bytes.
     classes : list
@@ -95,6 +163,12 @@ def classify_audio(model: CLAP_Module, device: torch.device, clips: list[tuple[s
     -------
     DataFrame
         One row per clip, strategy and rank. Similarities are not probabilities.
+
+    Raises
+    ------
+    ValueError
+        Clip count, strategy selection, candidate labels or ranking depth are
+        invalid.
     """
     if not 1 <= len(clips) <= MAX_CLIPS:
         raise ValueError("Select between 1 and 20 recordings.")

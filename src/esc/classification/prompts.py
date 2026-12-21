@@ -1,8 +1,17 @@
 """Prompt templates and display labels.
 
-Need: wording changes the text representation and may affect sound recognition.
-Approach: compare ten fixed templates, including a class-only baseline, while retaining the same sound labels.
-Workflow: use strategy identifiers for computation and display names for reports.
+Problem
+-------
+Wording changes the text representation and may affect sound recognition.
+
+Approach
+--------
+Compare ten fixed templates, including a class-only baseline, while retaining
+the same sound labels.
+
+Workflow
+--------
+Use strategy identifiers for computation and display names for reports.
 """
 PROMPT_TEMPLATES = {
     "class_only": "{}",

@@ -1,8 +1,19 @@
 """Detailed classification error analysis.
 
-Need: overall accuracy can hide weak classes, systematic confusions and ambiguous rankings.
-Approach: group the ESC-50 labels by family and fold, derive per-class precision, recall and F1, and analyze ranked recognition and similarity margins.
-Workflow: recover metadata identifiers, aggregate counts, compute confusion statistics and construct a descriptive coverage curve.
+Problem
+-------
+Overall accuracy can hide weak classes, systematic confusions and ambiguous
+rankings.
+
+Approach
+--------
+Group the ESC-50 labels by family and fold, derive per-class precision, recall
+and F1, and analyze ranked recognition and similarity margins.
+
+Workflow
+--------
+Recover metadata identifiers, aggregate counts, compute confusion statistics
+and construct a descriptive coverage curve.
 """
 import numpy as np
 import pandas as pd
@@ -12,7 +23,25 @@ GROUPS = ["Animals", "Natural soundscapes", "Human non-speech",
 
 
 def annotate(predictions: pd.DataFrame) -> pd.DataFrame:
-    """Recover fold and class target from ESC-50 filenames; return a copy with sound family labels."""
+    """Recover fold and class target from ESC-50 filenames; return a copy with sound family labels.
+
+    Parameters
+    ----------
+    predictions : DataFrame
+        ESC-50 filenames and true_class labels, one row per recording.
+
+    Returns
+    -------
+    DataFrame
+        Copy with fold, target and sound family derived from the ESC-50
+        identifiers.
+
+    Raises
+    ------
+    ValueError
+        A filename is invalid, the target is outside 0 to 49 or target labels
+        disagree.
+    """
     data = predictions.copy()
     fields = data.filename.str.extract(r"^([1-5])-\d+-[A-Z]+-(\d+)\.wav$")
     if fields.isna().any().any():
@@ -28,7 +57,20 @@ def annotate(predictions: pd.DataFrame) -> pd.DataFrame:
 
 
 def grouped_accuracy(data: pd.DataFrame, key: str) -> pd.DataFrame:
-    """Aggregate sample counts, correct counts and accuracy by the requested metadata column."""
+    """Aggregate sample counts, correct counts and accuracy by the requested metadata column.
+
+    Parameters
+    ----------
+    data : DataFrame
+        One row per clip with a Boolean correct flag and the grouping column.
+    key : str
+        Metadata column defining the groups, for example fold.
+
+    Returns
+    -------
+    DataFrame
+        Sample count, number correct and recognition rate for each group.
+    """
     return data.groupby(key, sort=False).correct.agg(
         samples="size", correct="sum", accuracy="mean").reset_index()
 
@@ -57,7 +99,18 @@ def rank_distribution(data: pd.DataFrame) -> pd.DataFrame:
 
 
 def error_pairs(data: pd.DataFrame) -> pd.DataFrame:
-    """Count incorrect true-to-predicted label pairs, sorted by frequency and label."""
+    """Count incorrect true-to-predicted label pairs, sorted by frequency and label.
+
+    Parameters
+    ----------
+    data : DataFrame
+        Rows with true_class, predicted_class and a Boolean correct flag.
+
+    Returns
+    -------
+    DataFrame
+        Observed misclassification pairs ordered by decreasing frequency.
+    """
     return (data.loc[~data.correct].groupby(["true_class", "predicted_class"])
             .size().rename("clips").reset_index()
             .sort_values(["clips", "true_class", "predicted_class"],
@@ -94,7 +147,20 @@ def class_metrics(data: pd.DataFrame) -> pd.DataFrame:
 
 
 def margin_curve(data: pd.DataFrame) -> pd.DataFrame:
-    """Return accuracy and retained coverage for each distinct similarity-margin threshold."""
+    """Return accuracy and retained coverage for each distinct similarity-margin threshold.
+
+    Parameters
+    ----------
+    data : DataFrame
+        Per-clip correctness and the difference between the two largest cosine
+        scores.
+
+    Returns
+    -------
+    DataFrame
+        Threshold, retained fraction and accuracy, keeping equal margins
+        together.
+    """
     ranked = data.sort_values("margin", ascending=False)
     # Include complete groups of tied margins, rather than arbitrary tie breaks.
     ends = np.flatnonzero(~ranked.margin.duplicated(keep="last").to_numpy())

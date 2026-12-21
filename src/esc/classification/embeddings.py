@@ -1,8 +1,19 @@
 """Audio and text embeddings for zero-shot recognition.
 
-Need: audio recordings and natural-language labels must share a comparable representation.
-Approach: use the pretrained CLAP encoders and normalize each embedding with its L2 norm.
-Workflow: format the class prompts, encode text and WAV files, then return unit-length vectors. No parameters are trained.
+Problem
+-------
+Audio recordings and natural-language labels must share a comparable
+representation.
+
+Approach
+--------
+Use the pretrained CLAP encoders and normalize each embedding with its L2
+norm.
+
+Workflow
+--------
+Format the class prompts, encode text and WAV files, then return unit-length
+vectors. No parameters are trained.
 """
 from __future__ import annotations
 
@@ -15,12 +26,39 @@ if TYPE_CHECKING:
     from laion_clap import CLAP_Module
 
 def clean_class_name(class_name: str) -> str:
-    """Convert an ESC-50 identifier to natural text without changing its meaning."""
+    """Convert an ESC-50 identifier to natural text without changing its meaning.
+
+    Parameters
+    ----------
+    class_name : str
+        ESC-50 category identifier, possibly containing underscores.
+
+    Returns
+    -------
+    str
+        Label with underscores replaced by spaces for insertion into prompts.
+
+    Examples
+    --------
+    >>> clean_class_name("door_wood_knock")
+    'door wood knock'
+    """
     return class_name.replace("_", " ")
 
 
 def normalize(x: Tensor) -> Tensor:
-    """Normalize embeddings along the last dimension so their dot product equals cosine similarity."""
+    """Normalize embeddings along the last dimension so their dot product equals cosine similarity.
+
+    Parameters
+    ----------
+    x : Tensor
+        Nonzero embedding vectors along the last dimension.
+
+    Returns
+    -------
+    Tensor
+        Same shape as the input, with unit L2 norm along the final axis.
+    """
     return x / x.norm(dim=-1, keepdim=True)
 
 

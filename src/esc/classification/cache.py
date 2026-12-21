@@ -1,8 +1,19 @@
 """Run-scoped audio embedding reuse.
 
-Need: ten prompt strategies share the same audio recordings, so repeated audio encoding adds unnecessary computation.
-Approach: build an in-memory mapping from filename to normalized embedding within one model execution.
-Workflow: validate unique filenames, encode each clip once, return the cache and elapsed time. The cache is never shared across runs.
+Problem
+-------
+Ten prompt strategies share the same audio recordings, so repeated audio
+encoding adds unnecessary computation.
+
+Approach
+--------
+Build an in-memory mapping from filename to normalized embedding within one
+model execution.
+
+Workflow
+--------
+Validate unique filenames, encode each clip once, return the cache and elapsed
+time. The cache is never shared across runs.
 """
 from __future__ import annotations
 

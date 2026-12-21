@@ -1,8 +1,19 @@
 """Scientific regression checks for ranked audio predictions.
 
-Need: confirm that implementation changes preserve sample inventories, ranking integrity and reference metrics.
-Approach: check class labels, score bounds and margins; compare metrics and prediction ranks against stored evidence at explicit numerical tolerances.
-Workflow: validate the reference tables, compare inference runs, audit all ten prediction files and report differences without changing the evidence.
+Problem
+-------
+Confirm that implementation changes preserve sample inventories, ranking
+integrity and reference metrics.
+
+Approach
+--------
+Check class labels, score bounds and margins; compare metrics and prediction
+ranks against stored evidence at explicit numerical tolerances.
+
+Workflow
+--------
+Validate the reference tables, compare inference runs, audit all ten
+prediction files and report differences without changing the evidence.
 """
 from pathlib import Path
 from collections.abc import Iterable
@@ -58,7 +69,19 @@ def validate_predictions(predictions: pd.DataFrame, canonical_classes: Iterable[
 
 
 def verify(directory: Path = REFERENCE_DIR) -> dict:
-    """Recalculate and check the recorded evaluation metrics against their saved tables."""
+    """Recalculate and check the recorded evaluation metrics against their saved tables.
+
+    Parameters
+    ----------
+    directory : Path
+        Directory containing the recorded prediction and metric CSV files.
+
+    Returns
+    -------
+    dict
+        Sample, class and strategy counts, correct predictions and Top-1
+        fraction.
+    """
     load = lambda name: pd.read_csv(directory / f"{name}.csv")
     pred = load("predictions_best_prompt")
     results = load("prompt_accuracy_results")
@@ -147,7 +170,26 @@ def compare_run(directory: Path, reference: Path = REFERENCE_DIR, score_atol: fl
 
 
 def audit_full_run(directory: Path, reference: Path = REFERENCE_DIR) -> dict:
-    """Audit the ten complete prediction files and their reported accuracies against the reference metrics."""
+    """Audit the ten complete prediction files and their reported accuracies against the reference metrics.
+
+    Parameters
+    ----------
+    directory : Path
+        Run root or table directory containing predictions for every strategy.
+    reference : Path, optional
+        Reference tables used to check labels, strategies and accuracy.
+
+    Returns
+    -------
+    dict
+        Verified strategy counts, prediction counts, individual accuracies and
+        comparison.
+
+    Raises
+    ------
+    ValueError
+        Templates, clip inventories or accuracies disagree.
+    """
     root = directory / "tables" if (directory / "tables").is_dir() else directory
     canonical = pd.read_csv(reference / "esc50_class_list.csv")["class"]
     baseline = pd.read_csv(reference / "predictions_best_prompt.csv").set_index("filename")

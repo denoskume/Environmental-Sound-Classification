@@ -13,7 +13,7 @@ def test_scientific_module_documentation():
     for path in modules:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         description = ast.get_docstring(tree) or ""
-        for section in ("Need:", "Approach:", "Workflow:"):
+        for section in ("Problem\n-------", "Approach\n--------", "Workflow\n--------"):
             assert section in description, (path, section)
         for node in tree.body:
             if isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):

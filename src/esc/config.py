@@ -1,8 +1,17 @@
 """Workspace paths and evaluation conventions.
 
-Need: use one set of paths and ranking settings throughout the pipeline.
-Approach: resolve directories relative to the installed source tree, and identify the dataset source and evaluation tables explicitly.
-Workflow: expose shared paths and the fixed Top-10 ranking depth.
+Problem
+-------
+Use one set of paths and ranking settings throughout the pipeline.
+
+Approach
+--------
+Resolve directories relative to the installed source tree, and identify the
+dataset source and evaluation tables explicitly.
+
+Workflow
+--------
+Expose shared paths and the fixed Top-10 ranking depth.
 """
 from pathlib import Path
 

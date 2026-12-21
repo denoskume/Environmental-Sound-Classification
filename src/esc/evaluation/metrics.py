@@ -1,15 +1,37 @@
 """Classification performance and ranked recognition.
 
-Need: evaluate both the predicted label and whether the correct class occurs among the alternatives.
-Approach: compute per-class recall from labeled predictions, then evaluate cumulative Top-k accuracy and the gain over the class-only baseline.
-Workflow: aggregate correct decisions, compare ranked labels, summarize the best strategy.
+Problem
+-------
+Evaluate both the predicted label and whether the correct class occurs among
+the alternatives.
+
+Approach
+--------
+Compute per-class recall from labeled predictions, then evaluate cumulative
+Top-k accuracy and the gain over the class-only baseline.
+
+Workflow
+--------
+Aggregate correct decisions, compare ranked labels, summarize the best
+strategy.
 """
 import pandas as pd
 from esc.classification.prompts import STRATEGY_DISPLAY_NAMES
 
 
 def classwise_accuracy(predictions: pd.DataFrame) -> pd.DataFrame:
-    """Return sample counts, correct counts and recall per true class, with accuracy in fractions and percent."""
+    """Return sample counts, correct counts and recall per true class, with accuracy in fractions and percent.
+
+    Parameters
+    ----------
+    predictions : DataFrame
+        True class and Boolean correct flag for each recording.
+
+    Returns
+    -------
+    DataFrame
+        Counts and recall in fractions and percent, lowest recall first.
+    """
     result = predictions.groupby("true_class").agg(
         samples=("correct", "size"), correct=("correct", "sum"),
         accuracy=("correct", "mean")
@@ -44,7 +66,21 @@ def topk_accuracy(predictions: pd.DataFrame, top_k: int = 10) -> pd.DataFrame:
 
 
 def summary(results: pd.DataFrame, topk: pd.DataFrame) -> pd.DataFrame:
-    """Summarize the best prompt, baseline gain in percentage points and selected Top-k metrics."""
+    """Summarize the best prompt, baseline gain in percentage points and selected Top-k metrics.
+
+    Parameters
+    ----------
+    results : DataFrame
+        Strategies sorted by descending Top-1 fraction, including class_only.
+    topk : DataFrame
+        Cumulative percentage accuracy including Top-2, Top-5 and Top-10.
+
+    Returns
+    -------
+    DataFrame
+        Best prompt, class-only gain in percentage points and cumulative
+        accuracy.
+    """
     best = results.iloc[0]
     baseline = results.loc[results.strategy == "class_only", "top1_accuracy"].iloc[0]
     lookup = dict(zip(topk["Top-k"], topk["Accuracy (%)"]))

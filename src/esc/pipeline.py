@@ -1,12 +1,20 @@
 """End-to-end environmental sound classification.
 
-Need: organize a repeatable study of prompt effects, class recognition and audio-text similarity.
-Approach: separate dataset validation, pretrained inference, metric evaluation and reporting. 
-Support both recorded-result analysis and full model execution.
-Workflow:
+Problem
+-------
+Organize a repeatable study of prompt effects, class recognition and
+audio-text similarity.
+
+Approach
+--------
+Separate dataset validation, pretrained inference, metric evaluation and
+reporting.  Support both recorded-result analysis and full model execution.
+
+Workflow
+--------
 1. Locate and validate the ESC-50 dataset or load recorded predictions.
-2. Load CLAP and record checkpoint and environment provenance.
-3. Evaluate ten prompts with optional audio embedding reuse.
+2. For fresh inference, load CLAP and record checkpoint and environment provenance.
+3. For fresh inference, evaluate ten prompts with optional audio embedding reuse.
 4. Validate per-clip rankings and calculate performance metrics.
 5. Export tables, figures, diagnostic evidence and run metadata.
 Each execution writes to a separate directory; reference results remain unchanged.

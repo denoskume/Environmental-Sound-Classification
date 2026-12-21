@@ -1,8 +1,19 @@
 """Waveform decoding and time-frequency analysis.
 
-Need: inspect acoustic structure beyond the predicted label and similarity score.
-Approach: scale PCM samples to floating point, average channels for mono review and estimate power spectral density using a Hann window.
-Workflow: decode WAV bytes, validate samples, compute a spectrogram with 1,024 samples and 75% overlap, convert power to decibels. These arrays are used for review, not as CLAP inputs.
+Problem
+-------
+Inspect acoustic structure beyond the predicted label and similarity score.
+
+Approach
+--------
+Scale PCM samples to floating point, average channels for mono review and
+estimate power spectral density using a Hann window.
+
+Workflow
+--------
+Decode WAV bytes, validate samples, compute a spectrogram with 1,024 samples
+and 75% overlap, convert power to decibels. These arrays are used for review,
+not as CLAP inputs.
 """
 from io import BytesIO
 

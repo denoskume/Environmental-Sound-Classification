@@ -1,10 +1,18 @@
 """Principal component analysis of audio embeddings.
 
-Need: inspect the structure of the acoustic representation, beyond sample counts.
-Approach: center the normalized CLAP embeddings and use a full singular value
+Problem
+-------
+Inspect the structure of the acoustic representation, beyond sample counts.
+
+Approach
+--------
+Center the normalized CLAP embeddings and use a full singular value
 decomposition to obtain the two directions of maximum variance.
-Workflow: validate the embedding matrix, calculate principal components,
-orient component signs consistently and report explained variance ratios.
+
+Workflow
+--------
+Validate the embedding matrix, calculate principal components, orient
+component signs consistently and report explained variance ratios.
 """
 import numpy as np
 

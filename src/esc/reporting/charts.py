@@ -1,8 +1,19 @@
 """Scientific figures from evaluated audio predictions.
 
-Need: show prompt gains, class performance, ranking accuracy and uncertainty with readable plots.
-Approach: use Matplotlib and a consistent color convention; keep numerical calculations in evaluation modules.
-Workflow: render prompt accuracy, cumulative Top-k, class recall, confusion matrix, similarity margins and AudioSet scatter plots. Save each figure independently.
+Problem
+-------
+Show prompt gains, class performance, ranking accuracy and uncertainty with
+readable plots.
+
+Approach
+--------
+Use Matplotlib and a consistent color convention; keep numerical calculations
+in evaluation modules.
+
+Workflow
+--------
+Render prompt accuracy, cumulative Top-k, class recall, confusion matrix,
+similarity margins and AudioSet scatter plots. Save each figure independently.
 """
 from pathlib import Path
 
@@ -25,7 +36,19 @@ RED = "#b45309"
 
 
 def setup(ax: Axes, title: str, xlabel: str = "", ylabel: str = "") -> None:
-    """Apply common title, axis and grid styling to a Matplotlib plot."""
+    """Apply common title, axis and grid styling to a Matplotlib plot.
+
+    Parameters
+    ----------
+    ax : Axes
+        Matplotlib axes modified in place.
+    title : str
+        Heading for the evaluation figure.
+    xlabel : str, optional
+        Horizontal axis label with units where applicable.
+    ylabel : str, optional
+        Vertical axis label with units where applicable.
+    """
     ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
     ax.title.set_fontweight("bold")
     ax.title.set_color(NAVY)
@@ -35,7 +58,15 @@ def setup(ax: Axes, title: str, xlabel: str = "", ylabel: str = "") -> None:
 
 
 def save(fig: Figure, path: Path) -> None:
-    """Save a static figure at the configured resolution and release its resources."""
+    """Save a static figure at the configured resolution and release its resources.
+
+    Parameters
+    ----------
+    fig : Figure
+        Completed evaluation figure.
+    path : Path
+        Target image filename.
+    """
     fig.savefig(path, dpi=180, facecolor="white", bbox_inches="tight")
     plt.close(fig)
 

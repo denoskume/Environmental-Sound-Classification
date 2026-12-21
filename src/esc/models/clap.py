@@ -1,8 +1,19 @@
 """Pretrained CLAP model loading and provenance.
 
-Need: every inference run must identify its model checkpoint and software environment.
-Approach: verify the published non-fusion checkpoint by SHA-256, permit explicit local checkpoints and select CPU or CUDA at runtime.
-Workflow: resolve the checkpoint, initialize CLAP, load weights, switch to evaluation mode and collect version and digest metadata.
+Problem
+-------
+Every inference run must identify its model checkpoint and software
+environment.
+
+Approach
+--------
+Verify the published non-fusion checkpoint by SHA-256, permit explicit local
+checkpoints and select CPU or CUDA at runtime.
+
+Workflow
+--------
+Resolve the checkpoint, initialize CLAP, load weights, switch to evaluation
+mode and collect version and digest metadata.
 """
 from __future__ import annotations
 
@@ -22,13 +33,35 @@ CHECKPOINT_SHA256 = "8053c9775516af2f4902e1e8281e356cc1bf7a85e8b761908170767b77c
 
 
 def file_sha256(path: Path) -> str:
-    """Return the SHA-256 digest of a file without loading all its bytes into memory."""
+    """Return the SHA-256 digest of a file without loading all its bytes into memory.
+
+    Parameters
+    ----------
+    path : Path
+        Readable file whose exact bytes identify the model artifact.
+
+    Returns
+    -------
+    str
+        Hexadecimal SHA-256 digest of the file contents.
+    """
     with open(path, "rb") as stream:
         return sha256_file(stream)
 
 
 def sha256_file(stream: BinaryIO) -> str:
-    """Hash a binary stream in one-megabyte blocks."""
+    """Hash a binary stream in one-megabyte blocks.
+
+    Parameters
+    ----------
+    stream : BinaryIO
+        Binary stream read from its current position through end of file.
+
+    Returns
+    -------
+    str
+        Hexadecimal SHA-256 digest of the bytes consumed.
+    """
     digest = sha256()
     for block in iter(lambda: stream.read(1024 * 1024), b""):
         digest.update(block)
@@ -36,7 +69,23 @@ def sha256_file(stream: BinaryIO) -> str:
 
 
 def resolve_checkpoint(checkpoint: Path | None = None) -> Path:
-    """Locate a supplied checkpoint or download and verify the published default."""
+    """Locate a supplied checkpoint or download and verify the published default.
+
+    Parameters
+    ----------
+    checkpoint : Path, optional
+        Explicit weights path. Omit to use the published checkpoint.
+
+    Returns
+    -------
+    Path
+        Resolved path to the model weights.
+
+    Raises
+    ------
+    ValueError
+        The published checkpoint digest does not match.
+    """
     if checkpoint is None:
         from huggingface_hub import hf_hub_download
 
@@ -82,7 +131,20 @@ def load_model(checkpoint: Path | None = None) -> tuple[CLAP_Module, torch.devic
 
 
 def provenance(checkpoint: Path, device: torch.device) -> dict:
-    """Record the checkpoint filename, SHA-256 digest, execution device and dependency versions."""
+    """Record the checkpoint filename, SHA-256 digest, execution device and dependency versions.
+
+    Parameters
+    ----------
+    checkpoint : Path
+        Local model weights used during inference.
+    device : torch.device
+        Device on which CLAP runs.
+
+    Returns
+    -------
+    dict
+        Model identity and execution metadata for the run record.
+    """
     return {
         "checkpoint": Path(checkpoint).name,
         "checkpoint_sha256": file_sha256(checkpoint),

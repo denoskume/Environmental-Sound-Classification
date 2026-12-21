@@ -1,8 +1,18 @@
 """ESC-50 inventory validation.
 
-Need: all strategies must evaluate the same labeled recordings in the same order.
-Approach: verify required metadata, unique filenames, balanced class counts and the existence of each audio file.
-Workflow: read the index, validate 2,000 clips and 50 classes, return the metadata, sorted labels and audio directory.
+Problem
+-------
+All strategies must evaluate the same labeled recordings in the same order.
+
+Approach
+--------
+Verify required metadata, unique filenames, balanced class counts and the
+existence of each audio file.
+
+Workflow
+--------
+Read the index, validate 2,000 clips and 50 classes, return the metadata,
+sorted labels and audio directory.
 """
 from pathlib import Path
 import pandas as pd

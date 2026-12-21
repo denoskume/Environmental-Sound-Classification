@@ -1,8 +1,19 @@
 """ESC-50 acquisition and archive extraction.
 
-Need: obtain the recordings without committing a large audio archive or overwriting local data.
-Approach: download to a temporary directory, check archive member paths and move the extracted dataset into place only after verifying metadata.
-Workflow: reuse a complete local directory, otherwise download, validate paths, extract and return the dataset root.
+Problem
+-------
+Obtain the recordings without committing a large audio archive or overwriting
+local data.
+
+Approach
+--------
+Download to a temporary directory, check archive member paths and move the
+extracted dataset into place only after verifying metadata.
+
+Workflow
+--------
+Reuse a complete local directory, otherwise download, validate paths, extract
+and return the dataset root.
 """
 from pathlib import Path
 import tempfile

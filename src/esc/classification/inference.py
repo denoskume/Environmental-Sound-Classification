@@ -1,8 +1,19 @@
 """Zero-shot classification using audio-text similarity.
 
-Need: assign an environmental sound label without training a task-specific classifier.
-Approach: compare normalized audio and text embeddings by cosine similarity, then retain the ten highest-scoring classes.
-Workflow: encode a prompt set, load or reuse each audio embedding, rank similarities and record predictions, scores, margins and timing.
+Problem
+-------
+Assign an environmental sound label without training a task-specific
+classifier.
+
+Approach
+--------
+Compare normalized audio and text embeddings by cosine similarity, then retain
+the ten highest-scoring classes.
+
+Workflow
+--------
+Encode a prompt set, load or reuse each audio embedding, rank similarities and
+record predictions, scores, margins and timing.
 """
 from __future__ import annotations
 
@@ -20,7 +31,23 @@ from esc.classification.embeddings import get_text_embeddings, get_audio_embeddi
 
 
 def rank_embeddings(audio: Tensor, text: Tensor, top_k: int = 10) -> tuple[Tensor, Tensor]:
-    """Return descending cosine scores and their class indices for one audio embedding."""
+    """Return descending cosine scores and their class indices for one audio embedding.
+
+    Parameters
+    ----------
+    audio : Tensor
+        Unit-length audio embedding of shape (1, D).
+    text : Tensor
+        Normalized text embeddings of shape (classes, D) in label order.
+    top_k : int, optional
+        Number of scores to retain, at most the number of candidate labels.
+
+    Returns
+    -------
+    tuple
+        Descending cosine similarities and zero-based text row indices, each of
+        length top_k.
+    """
     import torch
 
     return torch.topk((audio @ text.T).squeeze(0), k=top_k)
@@ -58,6 +85,11 @@ def evaluate_template(model: CLAP_Module, meta: pd.DataFrame, classes: list[str]
     dict
         Strategy identifier, template, Top-1 accuracy, timing and per-clip
         ranked predictions with cosine scores.
+
+    Raises
+    ------
+    ValueError
+        The ranking requests fewer than two or more than the available classes.
 
     Notes
     -----

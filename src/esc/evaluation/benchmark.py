@@ -1,8 +1,19 @@
 """Controlled comparison of prompt strategies.
 
-Need: isolate the effect of text wording while keeping the model and evaluated recordings fixed.
-Approach: run the ten templates against the same ordered inventory, with optional run-local embedding reuse.
-Workflow: prepare the cache when requested, evaluate each strategy, collect predictions and timing, rank results by accuracy.
+Problem
+-------
+Isolate the effect of text wording while keeping the model and evaluated
+recordings fixed.
+
+Approach
+--------
+Run the ten templates against the same ordered inventory, with optional
+run-local embedding reuse.
+
+Workflow
+--------
+Prepare the cache when requested, evaluate each strategy, collect predictions
+and timing, rank results by accuracy.
 """
 from __future__ import annotations
 
@@ -25,6 +36,16 @@ def benchmark(model: CLAP_Module, meta: pd.DataFrame, classes: list[str],
               device: torch.device, audio_dir: Path, top_k: int = 10, *,
               cached: bool = False, timing: dict | None = None) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
     """Evaluate all prompt templates on a shared audio inventory.
+
+    Purpose
+    -------
+    Measure how prompt wording affects recognition with a fixed encoder.
+
+    Experimental Design
+    -------------------
+    Score every template on the same labeled clips. Rank strategies by Top-1
+    accuracy. The winning score describes this inventory because selection and
+    evaluation use the same examples.
 
     Parameters
     ----------

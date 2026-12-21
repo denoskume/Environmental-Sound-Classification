@@ -1,8 +1,19 @@
 """Exploratory AudioSet metadata correlations.
 
-Need: examine whether class-level recognition varies with reported annotation quality or audio-event coverage.
-Approach: join the curated label mapping, transform video counts logarithmically and compute Pearson and Spearman correlations.
-Workflow: normalize identifiers, verify complete coverage, calculate both coefficients and p-values. The analysis does not measure exact CLAP training exposure.
+Problem
+-------
+Examine whether class-level recognition varies with reported annotation
+quality or audio-event coverage.
+
+Approach
+--------
+Join the curated label mapping, transform video counts logarithmically and
+compute Pearson and Spearman correlations.
+
+Workflow
+--------
+Normalize identifiers, verify complete coverage, calculate both coefficients
+and p-values. The analysis does not measure exact CLAP training exposure.
 """
 from pathlib import Path
 
