@@ -42,12 +42,3 @@
 | Wind | 57.50% |
 
 [Class-wise results](../reference/tables/classwise_accuracy.csv) · [Prediction data](../reference/tables/predictions_best_prompt.csv)
-
-## AudioSet correlations
-
-| Variable | Pearson r | Pearson p-value | Spearman rho | Spearman p-value |
-|---|---:|---:|---:|
-| AudioSet quality (%) | 0.081 | 0.576 | 0.107 | 0.458 |
-| log10(AudioSet videos) | −0.181 | 0.210 | −0.066 | 0.647 |
-
-[Detailed correlation results](../reference/tables/audioset_all50_correlation_summary.csv)
