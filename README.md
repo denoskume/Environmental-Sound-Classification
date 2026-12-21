@@ -18,6 +18,8 @@ Zero-shot environmental sound classification with **CLAP on ESC-50**, comparing 
 
 Changing the text template from a class name alone (`{}`) to `an audio recording of {}` increased Top-1 accuracy by **8.10 percentage points**. The audio, class labels and pretrained CLAP model remained unchanged.
 
+![Top-1 accuracy for ten ESC-50 prompts and gains over the class-only baseline, from 83.05% to 91.15% for Audio Recording](docs/images/esc-prompt-strategy-results.png)
+
 The best prompt was selected and evaluated using the same recordings. This is an ESC-50 benchmark result, not an independent estimate for unseen audio.
 
 ## Contents
