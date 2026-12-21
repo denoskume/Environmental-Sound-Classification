@@ -6,4 +6,4 @@
 
 ## Project Credits
 
-**Author:** Denos Kume · [Project portfolio](https://denoskume.github.io/portfolio/#/projects/clap-zero-shot)
+**Author:** Denos Kume
