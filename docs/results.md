@@ -2,13 +2,15 @@
 
 [Project overview](../README.md) · [Figures](figures.md) · [All result tables](../reference/tables/)
 
-## Overall Classification Performance
+## Best prompt · 2,000 ESC-50 recordings
 
-Results of the best-performing prompt on the 2,000 ESC-50 recordings.
+| Top-1 accuracy | Top-5 accuracy | Correct Top-1 predictions | Gain over class names alone |
+|---:|---:|---:|---:|
+| 91.15% | 99.00% | 1,823 / 2,000 | +8.10 pp |
 
-The model correctly classifies 1,823 recordings at rank one.
+[Top-k scores](../reference/tables/topk_accuracy.csv)
 
-## Prompt Strategy Evaluation
+## Prompt comparison
 
 | Strategy | Template | Top-1 accuracy |
 |---|---|---:|
@@ -27,38 +29,25 @@ The model correctly classifies 1,823 recordings at rank one.
   <img src="images/esc-prompt-strategy-results.png" alt="Streamlit Prompts view: measured Top-1 accuracy and gain relative to the class-only prompt" width="900">
 </div>
 
-Captured directly from the Streamlit Prompts view using the recorded ESC-50 experiment. The best prompt improves Top-1 accuracy by **8.10 percentage points** over the class-only baseline.
+[Detailed prompt results](../reference/tables/prompt_accuracy_results.csv)
 
-[Detailed prompt results](../reference/tables/prompt_accuracy_results.csv).
+## Class accuracy · 40 clips per class
 
-## Class-Level Performance
+**19 of 50 classes** scored 40/40.
 
-Nineteen classes achieve 100% Top-1 accuracy. The three most difficult classes are:
-
-| Class | Top-1 accuracy |
+| Lowest-scoring classes | Top-1 accuracy |
 |---|---:|
 | Insects | 12.50% |
 | Footsteps | 57.50% |
 | Wind | 57.50% |
 
-Explore class-level accuracy, sound-family performance, ranked predictions and classification errors in the Streamlit dashboard.
+[Class-wise results](../reference/tables/classwise_accuracy.csv) · [Prediction data](../reference/tables/predictions_best_prompt.csv)
 
-[Class-wise results](../reference/tables/classwise_accuracy.csv) · [Prediction data](../reference/tables/predictions_best_prompt.csv).
+## AudioSet correlations
 
-## AudioSet Correlation Analysis
-
-| Variable | Pearson r | p-value | Spearman rho |
+| Variable | Pearson r | Pearson p-value | Spearman rho | Spearman p-value |
 |---|---:|---:|---:|
-| AudioSet quality (%) | 0.081 | 0.576 | 0.107 |
-| log10(AudioSet videos) | −0.181 | 0.210 | −0.066 |
+| AudioSet quality (%) | 0.081 | 0.576 | 0.107 | 0.458 |
+| log10(AudioSet videos) | −0.181 | 0.210 | −0.066 | 0.647 |
 
-Neither association is statistically significant at the 5% level. The analysis uses manually mapped AudioSet categories.
-
-[Detailed correlation results](../reference/tables/audioset_all50_correlation_summary.csv).
-
-## Limitations and Future Work
-
-- **Prompt selection:** The same ESC-50 dataset is used to compare prompts and report the best result. A separate evaluation dataset would help assess generalisation.
-- **Dataset diversity:** ESC-50 contains 50 predefined classes and short audio clips. Additional datasets and longer recordings could extend the evaluation.
-- **Classification:** Similarity scores are not calibrated probabilities. Open-set rejection and recordings containing multiple simultaneous sounds require further investigation.
-- **AudioSet mapping:** Some categories have broader meanings than their corresponding ESC-50 labels; the correlations remain exploratory.
+[Detailed correlation results](../reference/tables/audioset_all50_correlation_summary.csv)
