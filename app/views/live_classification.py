@@ -18,14 +18,26 @@ from esc.classification.prompts import PROMPT_TEMPLATES, STRATEGY_DISPLAY_NAMES
 
 @st.cache_resource(show_spinner=False)
 def model_resource():
-    """Load one shared CLAP model and serialize model access."""
+    """Load one shared CLAP model and serialize model access.
+
+    Returns
+    -------
+    tuple
+        Shared model, execution device and lock guarding concurrent inference.
+    """
     from esc.models.clap import load_model, resolve_checkpoint
     model, device = load_model(resolve_checkpoint())
     return model, device, Lock()
 
 
 def render(t: dict) -> None:
-    """Configure a new zero-shot experiment and inspect prompt sensitivity."""
+    """Configure a new zero-shot experiment and inspect prompt sensitivity.
+
+    Parameters
+    ----------
+    t : dict
+        Recorded ESC evaluation tables available to the view.
+    """
     page_title("Live Classification")
     st.caption("Inference workspace · New audio · Flexible candidate labels · Prompt sensitivity")
     with st.container(border=True, key="esc_panel_live_input"):
@@ -126,7 +138,18 @@ def render(t: dict) -> None:
 
 
 def render_results(result: pd.DataFrame, names: dict, clip_id: int) -> None:
-    """Compare prompt-dependent labels, margins and similarities for newly recorded audio."""
+    """Compare prompt-dependent labels, margins and similarities for newly recorded
+    audio.
+
+    Parameters
+    ----------
+    result : DataFrame
+        Live predictions across clips, prompt strategies and ranks.
+    names : dict
+        Display names keyed by strategy identifier.
+    clip_id : int
+        Recording identifier selecting the rows to compare.
+    """
     st.subheader("Inference results")
     audio = st.session_state["live_audio"]
     top = result[result["rank"].eq(1)].copy()

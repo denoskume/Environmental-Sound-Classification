@@ -6,7 +6,13 @@ from app.components import cards, page_title, read_review, table
 
 
 def render(t: dict) -> None:
-    """Render the benchmark view using recorded evaluation data."""
+    """Render the benchmark view using recorded evaluation data.
+
+    Parameters
+    ----------
+    t : dict
+        Recorded ESC evaluation tables available to the view.
+    """
     page_title("Benchmark")
     p = t["prompts"]
     review = read_review()

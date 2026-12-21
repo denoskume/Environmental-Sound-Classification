@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_projection_evidence():
+    """Check projection provenance, class coverage and the coordinates displayed by Plotly."""
     path = REFERENCE_DIR / "esc50_audio_pca.csv"
     report = json.loads((ROOT / "reference/validation/audio_pca.json").read_text())
     data = pd.read_csv(path)

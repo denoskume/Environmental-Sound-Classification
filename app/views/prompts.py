@@ -7,7 +7,13 @@ from esc.classification.prompts import STRATEGY_DISPLAY_NAMES
 
 
 def render(t: dict) -> None:
-    """Render the prompts view using recorded evaluation data."""
+    """Render the prompts view using recorded evaluation data.
+
+    Parameters
+    ----------
+    t : dict
+        Recorded ESC evaluation tables available to the view.
+    """
     page_title("Prompts")
     p = t["prompts"]
     best, worst = p.iloc[0], p.iloc[-1]

@@ -1,3 +1,4 @@
+"""Reconcile grouped metrics with the ESC-50 inventory."""
 import pandas as pd
 import numpy as np
 from esc.config import REFERENCE_DIR
@@ -6,6 +7,7 @@ from esc.evaluation.diagnostics import (annotate, grouped_accuracy, class_metric
 
 
 def test_diagnostics():
+    """Reconcile family and fold counts with recorded error and rank totals."""
     p = annotate(pd.read_csv(REFERENCE_DIR / "predictions_best_prompt.csv"))
     assert grouped_accuracy(p, "family").samples.tolist() == [400] * 5
     assert grouped_accuracy(p, "fold").samples.tolist() == [400] * 5

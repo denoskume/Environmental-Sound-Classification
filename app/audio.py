@@ -15,7 +15,24 @@ MAX_BYTES = 4 * 1024 * 1024
 
 @st.cache_data(show_spinner=False, max_entries=12, ttl=3600)
 def load_clip(filename: str) -> bytes:
-    """Read a selected WAV locally or retrieve it from ESC-50 with a bounded response size."""
+    """Read a selected WAV locally or retrieve it from ESC-50 with a bounded
+    response size.
+
+    Parameters
+    ----------
+    filename : str
+        ESC-50 WAV basename without a directory prefix.
+
+    Returns
+    -------
+    bytes
+        WAV contents read from disk or the upstream dataset.
+
+    Raises
+    ------
+    ValueError
+        The filename is invalid or the recording exceeds the byte limit.
+    """
     if Path(filename).name != filename or not filename.endswith(".wav"):
         raise ValueError("Invalid audio filename")
     path = ROOT / "data/raw/ESC-50-master/audio" / filename
@@ -33,7 +50,16 @@ def load_clip(filename: str) -> bytes:
 
 
 def render_clip(filename: str, key: str) -> None:
-    """Render the requested recording, waveform envelope and power spectrogram for review."""
+    """Render the requested recording, waveform envelope and power spectrogram for
+    review.
+
+    Parameters
+    ----------
+    filename : str
+        ESC-50 WAV basename without a directory prefix.
+    key : str
+        Unique Streamlit widget identifier.
+    """
     if not st.checkbox("Listen and inspect signal", key=key):
         return
     try:
@@ -45,7 +71,17 @@ def render_clip(filename: str, key: str) -> None:
 
 
 def render_payload(payload: bytes, key: str, *, playback: bool = True) -> None:
-    """Display actual waveform and spectral density for a WAV payload."""
+    """Display actual waveform and spectral density for a WAV payload.
+
+    Parameters
+    ----------
+    payload : bytes
+        Encoded WAV recording for playback and signal analysis.
+    key : str
+        Unique Streamlit widget identifier.
+    playback : bool
+        Include the audio player above the plots when True.
+    """
     if playback:
         st.audio(payload, format="audio/wav")
     rate, signal, f, t, db = signal_data(payload)

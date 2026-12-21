@@ -3,7 +3,13 @@ import streamlit as st
 
 
 def scroll_to_top(revision: int) -> None:
-    """Scroll once for each navigation revision, not for ordinary widget reruns."""
+    """Scroll once for each navigation revision, not for ordinary widget reruns.
+
+    Parameters
+    ----------
+    revision : int
+        Navigation counter used to distinguish page changes from widget reruns.
+    """
     # Only the integer navigation revision enters this trusted local script.
     st.html(
         f"""<span hidden></span><script>

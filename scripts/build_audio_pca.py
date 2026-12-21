@@ -1,4 +1,25 @@
-"""Generate the ESC-50 PCA from real normalized CLAP audio embeddings."""
+"""Project the ESC-50 recordings onto two principal components.
+
+Usage
+-----
+    python scripts/build_audio_pca.py --output pca-review
+
+Inputs
+------
+Use --dataset for an existing ESC-50 root or allow the loader to download
+it. The model checkpoint and reference inventory are required.
+
+Workflow
+--------
+Sort by filename, verify the label and fold inventory, encode each clip once
+and project the normalized embeddings. Seeds are fixed for the recorded
+setup. PCA provides a descriptive view of the embedding space.
+
+Outputs
+-------
+Save esc50_audio_pca.csv, embeddings.npz and audio_pca.json under --output.
+Assert balanced class counts and finite centered coordinates.
+"""
 from argparse import ArgumentParser
 from pathlib import Path
 import json
@@ -17,13 +38,20 @@ from esc.models.clap import load_model, resolve_checkpoint, provenance, file_sha
 
 
 def main() -> None:
-    """Encode all recordings, validate the inventory and save projection evidence."""
+    """Validate the inventory and save projection coordinates with model
+    provenance.
+    """
+    parser = ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else None,
+        epilog="Example: python scripts/build_audio_pca.py --output pca-review",
+    )
+    parser.add_argument("--dataset", type=Path, help="Local ESC-50 root. Omit to locate or download the dataset.")
+    parser.add_argument("--output", type=Path, default=Path("pca-review"), help="Destination for coordinates, embeddings and metadata.")
+    args = parser.parse_args()
+
+    # Reading --help should not require the inference environment.
     import torch
 
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("pca-review"))
-    args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     random.seed(0)
     np.random.seed(0)
@@ -31,6 +59,7 @@ def main() -> None:
     torch.set_num_threads(2)
     root = args.dataset or download_dataset(DATA_DIR)
     meta, _, audio = load_dataset(root)
+    # Join projection rows to the same clip order used for the labels.
     meta = meta.sort_values("filename").reset_index(drop=True)
     reference = pd.read_csv(REFERENCE_DIR / "predictions_best_prompt.csv")
     annotated = annotate(reference)[["filename", "true_class", "family", "fold", "target"]]

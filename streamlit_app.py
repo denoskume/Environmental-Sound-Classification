@@ -1,4 +1,15 @@
-"""Environmental Sound Classification — interactive evaluation dashboard."""
+"""Environmental Sound Classification — interactive evaluation dashboard.
+
+Usage
+-----
+    streamlit run streamlit_app.py
+
+Workflow
+--------
+Load the recorded result tables and route the selected view. The live
+classification view loads CLAP on demand. A selected WAV can be retrieved
+from ESC-50 when absent locally.
+"""
 import streamlit as st
 from app.components import ROOT, read_tables
 from app.navigation import scroll_to_top
@@ -25,7 +36,13 @@ if st.session_state.get("esc_current_page") != selected:
 
 
 def navigate(page: str) -> None:
-    """Select a page and request a fresh viewport, even if it is already active."""
+    """Select a page and request a fresh viewport, even if it is already active.
+
+    Parameters
+    ----------
+    page : str
+        Dashboard view selected in the navigation panel.
+    """
     st.session_state["esc_current_page"] = page
     st.session_state["esc_scroll_revision"] = st.session_state.get("esc_scroll_revision", 0) + 1
     st.query_params["view"] = page.lower()

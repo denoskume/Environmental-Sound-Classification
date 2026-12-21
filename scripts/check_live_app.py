@@ -1,4 +1,24 @@
-"""Exercise the actual Streamlit inference button with new candidate labels and audio."""
+"""Test the Streamlit classification button with a real recording.
+
+Usage
+-----
+    python scripts/check_live_app.py
+
+Inputs
+------
+The repository must contain a WAV under model-check. The test loads the
+inference model and runs without a separate browser server.
+
+Workflow
+--------
+Run check_model.py first. Inject a WAV into Streamlit AppTest and exercise
+custom labels and a custom template through the application.
+
+Outputs
+-------
+Write model-check/live_app_predictions.csv. Verify all nine results, the
+displayed charts and descending finite cosine scores.
+"""
 from pathlib import Path
 from io import BytesIO
 from unittest.mock import patch
@@ -11,7 +31,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
-    """Run real CLAP on an uploaded WAV with custom classes and a custom prompt."""
+    """Run an in-process upload and check predictions for three labels and three
+    strategies.
+
+    Notes
+    -----
+    Write model-check/live_app_predictions.csv. Verify all nine results, the
+    displayed charts and descending finite cosine scores.
+    """
     source = next((ROOT / "model-check").glob("*.wav"))
     upload = BytesIO(source.read_bytes())
     upload.name = "test_recording.wav"

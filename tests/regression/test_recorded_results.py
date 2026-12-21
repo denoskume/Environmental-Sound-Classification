@@ -1,3 +1,4 @@
+"""Reproduce published evaluation tables from recorded predictions."""
 from esc.evaluation.verification import verify
 from esc.pipeline import run
 from esc.config import REFERENCE_DIR
@@ -5,10 +6,12 @@ import pandas as pd
 
 
 def test_recorded_metrics():
+    """Recalculate the published metrics from the saved predictions."""
     assert verify()["correct"] == 1823
 
 
 def test_report_rebuild(tmp_path):
+    """Rebuild the report in temporary storage and compare the exported tables."""
     output = run(recorded=True, output_dir=tmp_path / "run")
     for name in ("classwise_accuracy", "topk_accuracy", "audioset_all50_correlation_summary",
                  "prompt_accuracy_results", "predictions_best_prompt", "esc50_metadata_preview",

@@ -6,6 +6,7 @@ from app.charts import live_sensitivity, PAIR_HEIGHT
 
 @pytest.mark.parametrize("prompts,classes", [(2, 5), (15, 50)])
 def test_live_sensitivity(prompts, classes):
+    """Check comparison geometry and scores across small and large label sets."""
     names = {f"p{i}": f"Prompt {i}" for i in range(prompts)}
     labels = [f"long environmental sound {i}" for i in range(classes)]
     rows = []

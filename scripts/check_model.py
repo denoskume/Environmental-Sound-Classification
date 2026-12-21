@@ -1,4 +1,26 @@
-"""Test CLAP inference and both encoding modes on five ESC-50 samples."""
+"""Exercise live and cached CLAP inference on five recordings.
+
+Usage
+-----
+    python scripts/check_model.py
+
+Inputs
+------
+Run from the repository root. The script needs model dependencies, reference
+predictions and network access for missing recordings and weights.
+
+Workflow
+--------
+Use one recording per selected class and all candidate labels. Compare
+cached and uncached rankings and check live predictions against the
+benchmark path. Five clips test execution consistency only.
+
+Outputs
+-------
+Save WAV inputs, predictions, live_predictions.csv and report.json under
+model-check. Rankings must match and score discrepancies must stay within
+1e-6.
+"""
 from pathlib import Path
 import json
 import urllib.request
@@ -12,7 +34,15 @@ from esc.evaluation.benchmark import benchmark
 from esc.models.clap import load_model, resolve_checkpoint, provenance, file_sha256
 
 def main() -> None:
-    """Exercise CLAP and verify cache equivalence on a fixed set of recordings."""
+    """Compare execution modes and preserve the inputs for the live application
+    checks.
+
+    Notes
+    -----
+    Save WAV inputs, predictions, live_predictions.csv and report.json under
+    model-check. Rankings must match and score discrepancies must stay within
+    1e-6.
+    """
     directory = Path("model-check")
     directory.mkdir(exist_ok=True)
     reference = pd.read_csv(REFERENCE_DIR / "predictions_best_prompt.csv")

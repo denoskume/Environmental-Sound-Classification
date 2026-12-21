@@ -6,7 +6,13 @@ from app.components import cards, page_title
 
 
 def render(t: dict) -> None:
-    """Render the overview view using recorded evaluation data."""
+    """Render the overview view using recorded evaluation data.
+
+    Parameters
+    ----------
+    t : dict
+        Recorded ESC evaluation tables available to the view.
+    """
     page_title("Overview")
     p, topk = t["prompts"], t["topk"]
     best = p.iloc[0].top1_accuracy

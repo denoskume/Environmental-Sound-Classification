@@ -1,4 +1,27 @@
-"""Publish compact, verified per-clip scores from the existing full benchmark."""
+"""Build the dashboard table from a complete prompt benchmark.
+
+Usage
+-----
+    python scripts/build_clip_prompt_predictions.py --run FULL_RUN
+
+Inputs
+------
+Pass --run with a full inference directory containing
+tables/predictions_<strategy>.csv for every template. The report embeds the
+original benchmark identifiers and is intended for that source run.
+
+Workflow
+--------
+Align each strategy by filename, validate labels and cosine scores, then
+recompute accuracy from the predicted classes. Only a complete 2,000 by 10
+matrix can be exported.
+
+Outputs
+-------
+This command replaces reference/tables/clip_prompt_predictions.csv and
+reference/validation/clip_prompt_predictions.json. The report records hashes
+of the input tables.
+"""
 from argparse import ArgumentParser
 from pathlib import Path
 from hashlib import sha256
@@ -11,7 +34,28 @@ from esc.config import REFERENCE_DIR
 
 
 def build(run: Path, destination: Path, report: Path) -> None:
-    """Require the same clips, labels and aggregate prompt accuracies as the reference."""
+    """Validate the full prompt matrix before replacing the reference files.
+
+    Parameters
+    ----------
+    run : Path
+        Inference root with one predictions CSV per strategy under tables.
+    destination : Path
+        CSV destination for one row per filename and prompt strategy.
+    report : Path
+        JSON destination for inventory counts and input digests.
+
+    Raises
+    ------
+    ValueError
+        Clip identifiers, labels, accuracy, cosine bounds or matrix coverage fail
+        validation.
+
+    Notes
+    -----
+    The caller supplies existing parent directories. The two output files
+    are written only after all strategies pass the checks.
+    """
     reference = pd.read_csv(REFERENCE_DIR / "predictions_best_prompt.csv")
     expected = pd.read_csv(REFERENCE_DIR / "prompt_accuracy_results.csv").set_index("strategy")
     columns = ["filename", "true_class", "predicted_class", "correct", "top1_similarity"]
@@ -25,6 +69,7 @@ def build(run: Path, destination: Path, report: Path) -> None:
         aligned = frame.set_index("filename").reindex(reference.filename)
         if not aligned.true_class.reset_index(drop=True).equals(reference.true_class):
             raise ValueError(f"Label mismatch: {strategy}")
+        # Recompute correctness so a stale flag cannot validate the export.
         correct = frame.predicted_class.eq(frame.true_class)
         if not correct.equals(frame.correct) or not np.isclose(correct.mean(), expected.loc[strategy, "top1_accuracy"]):
             raise ValueError(f"Accuracy mismatch: {strategy}")
@@ -50,8 +95,11 @@ def build(run: Path, destination: Path, report: Path) -> None:
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--run", type=Path, required=True)
+    parser = ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else None,
+        epilog="Example: python scripts/build_clip_prompt_predictions.py --run FULL_RUN",
+    )
+    parser.add_argument("--run", type=Path, required=True, help="Full inference directory with prediction tables.")
     args = parser.parse_args()
     build(args.run, REFERENCE_DIR / "clip_prompt_predictions.csv",
           REFERENCE_DIR.parent / "validation" / "clip_prompt_predictions.json")

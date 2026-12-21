@@ -1,4 +1,26 @@
-"""Inspect recorded-versus-fresh prediction differences without modifying either run."""
+"""Explain differences between new and recorded audio rankings.
+
+Usage
+-----
+    python scripts/diagnose_inference.py --run FULL_RUN --output diagnostics
+
+Inputs
+------
+Use --run for a full run with run.json and
+tables/predictions_audio_recording.csv. Set --output to a separate
+diagnostic directory.
+
+Workflow
+--------
+Align the audio_recording predictions by filename. Report a changed label at
+any rank or an absolute cosine score difference above 1e-6. Compute
+cumulative accuracy changes in percentage points.
+
+Outputs
+-------
+Write rank_score_differences.csv and report.json. The report retains the
+source benchmark ID and the candidate run metadata.
+"""
 import argparse
 import json
 from pathlib import Path
@@ -10,11 +32,25 @@ from esc.evaluation.metrics import topk_accuracy
 
 
 def diagnose(run: Path, destination: Path) -> None:
-    """Export changed ranks, score differences and run provenance without altering either input."""
+    """Compare each rank with the recorded audio_recording predictions.
+
+    Parameters
+    ----------
+    run : Path
+        Candidate run containing run.json and its prediction tables.
+    destination : Path
+        Directory created for the CSV differences and JSON report.
+
+    Notes
+    -----
+    Score deltas are candidate minus reference. A class change is reported
+    even when the cosine scores differ by less than the tolerance.
+    """
     destination.mkdir(parents=True, exist_ok=True)
     report = compare_run(run)
     a = pd.read_csv(run / "tables/predictions_audio_recording.csv").set_index("filename")
     b = pd.read_csv(REFERENCE_DIR / "predictions_best_prompt.csv").set_index("filename")
+    # Clip order can differ between runs even when their rankings agree.
     a = a.reindex(b.index)
     ranks = [f"top{i}_class" for i in range(1, 11)]
     scores = [f"top{i}_similarity" for i in range(1, 11)]
@@ -41,8 +77,11 @@ def diagnose(run: Path, destination: Path) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else None,
+        epilog="Example: python scripts/diagnose_inference.py --run FULL_RUN --output diagnostics",
+    )
+    parser.add_argument("--run", type=Path, required=True, help="Full inference directory with prediction tables.")
+    parser.add_argument("--output", type=Path, required=True, help="Destination for the CSV differences and JSON report.")
     args = parser.parse_args()
     diagnose(args.run, args.output)

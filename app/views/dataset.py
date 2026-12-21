@@ -7,7 +7,13 @@ from app.components import audio_sample, cards, fmt_label, page_title, table, re
 
 
 def render(t: dict) -> None:
-    """Render the dataset view using recorded evaluation data."""
+    """Render the dataset view using recorded evaluation data.
+
+    Parameters
+    ----------
+    t : dict
+        Recorded ESC evaluation tables available to the view.
+    """
     page_title("Dataset")
     p = annotate(t["predictions"])
     counts = p.groupby("true_class").size().rename("samples").reset_index()

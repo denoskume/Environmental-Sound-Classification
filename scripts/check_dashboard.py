@@ -1,4 +1,25 @@
-"""Check every view, the audio player, and responsive chart pairs."""
+"""Review the ESC dashboard in a running browser.
+
+Usage
+-----
+    python scripts/check_dashboard.py
+
+Inputs
+------
+The dashboard at http://127.0.0.1:8501 must have access to the recorded
+results. A generated WAV exercises the upload interface.
+
+Workflow
+--------
+Start Streamlit on port 8501. Install Playwright and its Chromium browser.
+Visit the report views, inspect PCA and audio controls, then check desktop
+and phone layouts.
+
+Outputs
+-------
+Save captures under dashboard-review. Assertions flag application errors,
+navigation problems or inconsistent chart geometry.
+"""
 from pathlib import Path
 from io import BytesIO
 import wave
@@ -12,19 +33,60 @@ PAGES = ("overview", "dataset", "classification", "prompts", "analytics", "bench
 
 
 def no_errors(page, view: str) -> None:
-    """Check that Streamlit has rendered no exception for the selected view."""
+    """Check the active view for visible Streamlit exceptions.
+
+    Parameters
+    ----------
+    page : Page
+        Playwright page connected to the running Streamlit application.
+    view : str
+        Dashboard route included in failure messages and capture names.
+
+    Raises
+    ------
+    AssertionError
+        A Streamlit exception is visible in the selected view.
+    """
     errors = page.locator('[data-testid="stException"]')
     assert errors.count() == 0, (view, errors.all_inner_texts())
 
 
 def pair_bounds(pair) -> list[dict]:
-    """Read the actual browser coordinates and heights of both chart cards."""
+    """Measure the columns of one responsive chart pair.
+
+    Parameters
+    ----------
+    pair : Locator
+        Streamlit container surrounding the two chart cards.
+
+    Returns
+    -------
+    list of dict
+        Left and top coordinates and height in CSS pixels for each column.
+    """
     return pair.locator('[data-testid="stColumn"]').evaluate_all(
         "els => els.map(e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}})")
 
 
 def verify_pairs(page, view: str, desktop: bool = True, capture: bool = False) -> None:
-    """Verify equal desktop card heights and vertical mobile stacking."""
+    """Check side-by-side or stacked cards throughout a view.
+
+    Parameters
+    ----------
+    page : Page
+        Playwright page connected to the running Streamlit application.
+    view : str
+        Dashboard route included in failure messages and capture names.
+    desktop : bool, optional
+        Expect equal heights on one row when True and vertical stacking otherwise.
+    capture : bool, optional
+        Save images of the inspected chart pairs when True.
+
+    Raises
+    ------
+    AssertionError
+        A pair has the wrong column count or geometry.
+    """
     pairs = page.locator('[class*="st-key-esc_pair_"]')
     for i in range(pairs.count()):
         pair = pairs.nth(i)

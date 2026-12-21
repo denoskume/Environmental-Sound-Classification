@@ -8,7 +8,13 @@ from app.components import cards, download_table, page_title, table
 
 
 def render(t: dict) -> None:
-    """Render the analytics view using recorded evaluation data."""
+    """Render the analytics view using recorded evaluation data.
+
+    Parameters
+    ----------
+    t : dict
+        Recorded ESC evaluation tables available to the view.
+    """
     page_title("Analytics")
     p, cls, a, corr = t["predictions"], t["classes"], t["audioset"], t["correlation"]
     p = annotate(p)

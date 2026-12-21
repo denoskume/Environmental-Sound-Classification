@@ -1,4 +1,25 @@
-"""Inspect the actual live inference results in Chromium at desktop and mobile widths."""
+"""Inspect live classification charts at three screen widths.
+
+Usage
+-----
+    python scripts/check_live_browser.py
+
+Inputs
+------
+Run check_model.py first to supply a WAV in model-check. The application
+must be able to run CLAP inference.
+
+Workflow
+--------
+Start Streamlit on port 8501 and install Playwright Chromium. Upload a
+recording, classify it against five custom labels and inspect each chart
+pair at widths of 1365, 1280 and 390 pixels.
+
+Outputs
+-------
+Write chart screenshots under live-browser-review. Misaligned, clipped or
+overlapping chart content fails the check.
+"""
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -9,7 +30,22 @@ PAIR_KEYS = ("live_audio_preview_signal", "live_sensitivity")
 
 
 def check_pair(page, key: str, stacked: bool) -> None:
-    """Check chart bounds, axis text and responsive card geometry."""
+    """Inspect chart axes, plotting area and label collisions.
+
+    Parameters
+    ----------
+    page : Page
+        Playwright page connected to the running Streamlit application.
+    key : str
+        Key suffix identifying the Streamlit pair container.
+    stacked : bool
+        Expect the second card below the first on narrow screens.
+
+    Raises
+    ------
+    AssertionError
+        Card geometry, axis orientation or label spacing fails the check.
+    """
     pair = page.locator(f".st-key-esc_pair_{key}")
     plots = pair.locator(".js-plotly-plot")
     expect(plots).to_have_count(2)
@@ -59,7 +95,14 @@ def check_pair(page, key: str, stacked: bool) -> None:
 
 
 def main() -> None:
-    """Upload a real dataset clip, run CLAP, and inspect all four charts."""
+    """Run live classification once and inspect the same predictions at each
+    viewport.
+
+    Notes
+    -----
+    Write chart screenshots under live-browser-review. Misaligned, clipped or
+    overlapping chart content fails the check.
+    """
     OUT.mkdir(exist_ok=True)
     source = next((ROOT / "model-check").glob("*.wav"))
     with sync_playwright() as p:

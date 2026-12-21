@@ -1,3 +1,4 @@
+"""Check that audio encoding is shared safely across prompt strategies."""
 from pathlib import Path
 from unittest.mock import patch
 import pandas as pd
@@ -7,6 +8,7 @@ from esc.evaluation.benchmark import benchmark
 
 
 def test_cache_builds_once_per_file():
+    """Require a single encoder call for each distinct recording."""
     meta = pd.DataFrame({"filename": ["a.wav", "b.wav"]})
     with patch("esc.classification.cache.get_audio_embedding", side_effect=[object(), object()]) as encode:
         cache, elapsed = build_audio_cache(None, meta, "cpu", Path("."))
@@ -16,11 +18,13 @@ def test_cache_builds_once_per_file():
 
 
 def test_duplicate_filenames_rejected():
+    """Prevent repeated filenames from silently replacing cache entries."""
     with pytest.raises(ValueError):
         build_audio_cache(None, pd.DataFrame({"filename": ["a.wav", "a.wav"]}), "cpu", Path("."))
 
 
 def test_cache_shared_across_ten_strategies():
+    """Check that all templates reuse the same recording embeddings."""
     meta = pd.DataFrame({"filename": ["a.wav", "b.wav"]})
     cache = {"a.wav": object(), "b.wav": object()}
     timing = {}

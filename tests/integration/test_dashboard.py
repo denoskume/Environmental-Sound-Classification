@@ -10,6 +10,7 @@ PAGES = ["overview", "dataset", "live classification", "classification", "prompt
 
 @pytest.mark.parametrize("view", PAGES)
 def test_dashboard_views(view):
+    """Load the requested route directly and check all seven navigation controls."""
     app = AppTest.from_file(ENTRYPOINT, default_timeout=30)
     app.query_params["view"] = view
     app.run()
@@ -18,6 +19,7 @@ def test_dashboard_views(view):
 
 
 def test_navigation():
+    """Confirm that the classification button opens the intended view."""
     app = AppTest.from_file(ENTRYPOINT, default_timeout=30).run()
     app.sidebar.button(key="esc_nav_classification").click().run()
     assert not app.exception
@@ -25,6 +27,7 @@ def test_navigation():
 
 
 def test_navigation_revision():
+    """Advance the scroll marker only when the user requests navigation."""
     app = AppTest.from_file(ENTRYPOINT, default_timeout=30).run()
     initial = app.session_state["esc_scroll_revision"]
     app.run()
@@ -39,6 +42,7 @@ def test_navigation_revision():
 
 
 def test_classification_prompt_ranking():
+    """Compare selected clips against all ten recorded prompt predictions."""
     from app.components import read_clip_prompt_predictions
 
     data = read_clip_prompt_predictions()
@@ -52,12 +56,14 @@ def test_classification_prompt_ranking():
     app.run()
 
     def figures():
+        """Read the chart payloads rendered by the test application."""
         assert not app.exception
         return {fig["layout"]["title"]["text"]: fig
                 for chart in app.get("plotly_chart")
                 if (fig := json.loads(chart.proto.spec))["layout"].get("title", {}).get("text")}
 
     def check_clip(filename):
+        """Compare the visible ranking and gain chart with the selected recording."""
         plots = figures()
         assert "Top-10 predictions" in plots
         gain = plots["Prompt gain — selected audio"]["data"][0]
@@ -81,6 +87,7 @@ def test_classification_prompt_ranking():
 
 
 def test_clip_prompt_gain_values():
+    """Check baseline centering and reranking when similarities change."""
     import pandas as pd
     from app import charts
     from esc.classification.prompts import PROMPT_TEMPLATES
@@ -100,6 +107,7 @@ def test_clip_prompt_gain_values():
 
 
 def test_clip_prompt_predictions_download_fallback(monkeypatch, tmp_path):
+    """Verify recovery of the complete prompt matrix when the local file is absent."""
     from io import BytesIO
     from app import components
     import urllib.request
@@ -110,6 +118,7 @@ def test_clip_prompt_predictions_download_fallback(monkeypatch, tmp_path):
     calls = []
 
     def download(url, timeout):
+        """Serve the recorded prediction payload and track the requested address."""
         calls.append(url)
         return BytesIO(payload)
 

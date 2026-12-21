@@ -6,7 +6,13 @@ from app.components import audio_sample, cards, fmt_label, page_title, read_clip
 
 
 def render(t: dict) -> None:
-    """Render the classification view using recorded evaluation data."""
+    """Render the classification view using recorded evaluation data.
+
+    Parameters
+    ----------
+    t : dict
+        Recorded ESC evaluation tables available to the view.
+    """
     page_title("Classification")
     p = t["predictions"]
     with st.container(border=True, key="esc_panel_selection"):

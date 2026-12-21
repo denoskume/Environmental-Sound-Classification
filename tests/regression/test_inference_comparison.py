@@ -1,8 +1,10 @@
+"""Check ranking and similarity agreement on identical inputs."""
 from esc.config import REFERENCE_DIR
 from esc.evaluation.verification import compare_run
 
 
 def test_identical_reference_comparison():
+    """Comparing the reference with itself must preserve every rank and score."""
     report = compare_run(REFERENCE_DIR)
     assert report["prompt_accuracies_match"]
     assert report["top1_labels_match"] == 2000
