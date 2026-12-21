@@ -1,5 +1,7 @@
 # Results
 
+[Project overview](../README.md) · [Figures](figures.md) · [All result tables](../reference/tables/)
+
 ## Overall Classification Performance
 
 Results of the best-performing prompt on the 2,000 ESC-50 recordings.

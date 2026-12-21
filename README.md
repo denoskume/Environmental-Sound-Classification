@@ -6,7 +6,7 @@
 
 Zero-shot environmental sound classification with **CLAP on ESC-50**, comparing ten text-prompt strategies on 2,000 recordings.
 
-**[Interactive Application](https://environmental-sound-classification-esc.streamlit.app/)** · **[Methodology](https://github.com/denoskume/Environmental-Sound-Classification/blob/main/docs/methodology.md)** · **[Code Organization](src/esc/)**
+**[Interactive Application](https://environmental-sound-classification-esc.streamlit.app/)** · **[Methodology](https://github.com/denoskume/Environmental-Sound-Classification/blob/main/docs/methodology.md)** · **[Code Organization](src/esc/)** · **[Results](docs/results.md)** · **[Figures](docs/figures.md)**
 
 ---
 
@@ -112,6 +112,8 @@ $$\mathrm{Top\text{-}k}=\frac{100}{N}\sum_{i=1}^{N}\mathbf{1}\{y_i\in R_{i,k}\}.
 Here $N=2{,}000$, $y_i$ is the reference class and $R_{i,k}$ is the set of the first $k$ ranked classes. Class-wise accuracy is calculated over the 40 recordings in each class.
 
 ## Results
+
+[All ten prompts](reference/tables/prompt_accuracy_results.csv) · [Sound families](docs/figures.md#sound-families) · [Classification errors](docs/figures.md#classification-errors)
 
 ### Prompt comparison
 
